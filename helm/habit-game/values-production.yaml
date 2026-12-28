@@ -14,7 +14,7 @@
 app:
   replicas: 1
   image:
-    tag: sha-396ba8d
+    tag: sha-5ad9e90
 
 route:
   enabled: true

@@ -124,6 +124,10 @@
 .addTile { min-height: 56px; border: 2px dashed var(--red); border-radius: 20px; background: rgb(255 255 255 / 0.7); color: var(--red); font-size: 30px; font-weight: 800; }
 .card.addForm { height: auto; align-items: stretch; }
 .addForm input, .addForm select { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid #e3c9cb; border-radius: 10px; font: inherit; font-size: 16px; }
+.card:has(> header > .more) { position: relative; }
+.card > header:has(.more) { padding-inline-end: 30px; }
+.more { position: absolute; top: 6px; inset-inline-end: 6px; min-width: 32px; min-height: 32px; border-radius: 10px; color: var(--soft); font-size: 20px; line-height: 1; }
+.more:hover { background: var(--pill); }
 .addForm label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
 .card {
   display: flex;

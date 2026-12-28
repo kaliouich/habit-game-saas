@@ -725,7 +725,11 @@
       "look": "Look",
       "create": "Create",
       "cancel": "Cancel",
-      "error": "Could not create the card"
+      "error": "Couldn't save the card",
+      "edit": "Edit card",
+      "save": "Save",
+      "delete": "Delete card",
+      "confirmDelete": "Confirm deletion"
     },
     "units": {
       "glasses": "glasses",

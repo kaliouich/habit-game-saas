@@ -1,24 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type PointerEvent, type ReactNode, createContext, useContext } from "react";
 import { useTranslations } from "next-intl";
 import { FOCUS_PRESETS, PLANNER_TARGETS, habitUnitConfig } from "@/lib/config";
 import type { PlannerHabitRow, PlannerTask } from "@/lib/plannerData";
 import type { Change } from "./Planner";
 import { Object3D } from "./Object3D";
 import { play } from "./sound";
+import { CardForm } from "./CardForm";
 import type { PlannerCardRow } from "@/lib/plannerData";
 import styles from "./planner.module.css";
 
 type Commit = (change: Change) => void;
 
+/** Fourni autour des cartes modifiables : ajoute le bouton « ⋯ ». */
+const EditCard = createContext<(() => void) | null>(null);
+
 function Card({ id, title, note, wide, children }: { id: string; title: string; note?: ReactNode; wide?: boolean; children: ReactNode }) {
+  const edit = useContext(EditCard);
+  const t = useTranslations("Planner.card");
   return (
     <section data-card={id} className={wide ? `${styles.card} ${styles.wide}` : styles.card}>
       <header>
         <h2>{title}</h2>
         <span>{note}</span>
+        {edit && (
+          <button type="button" className={styles.more} onClick={edit} aria-label={`${t("edit")} — ${title}`} title={t("edit")}>
+            ⋯
+          </button>
+        )}
       </header>
       {children}
     </section>
@@ -146,8 +157,14 @@ interface LookProps {
 
 /** Une carte par habitude à visuel : le visuel choisit la manipulation. */
 export function LookCard(props: LookProps) {
+  const [editing, setEditing] = useState(false);
   const Look = { GLASS: GlassCard, MOON: MoonCard, KETTLEBELL: WeightCard, BUTTON: ButtonCard }[props.card.look];
-  return <Look {...props} />;
+  if (editing) return <CardForm card={props.card} onClose={() => setEditing(false)} />;
+  return (
+    <EditCard.Provider value={() => setEditing(true)}>
+      <Look {...props} />
+    </EditCard.Provider>
+  );
 }
 
 function useLook({ card, commit }: LookProps) {

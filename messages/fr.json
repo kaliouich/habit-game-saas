@@ -725,7 +725,11 @@
       "look": "Visuel",
       "create": "Créer",
       "cancel": "Annuler",
-      "error": "Impossible de créer la carte"
+      "error": "Impossible d'enregistrer la carte",
+      "edit": "Modifier la carte",
+      "save": "Enregistrer",
+      "delete": "Supprimer la carte",
+      "confirmDelete": "Confirmer la suppression"
     },
     "units": {
       "glasses": "verres",

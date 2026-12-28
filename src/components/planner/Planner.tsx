@@ -13,7 +13,7 @@ import { createTask, deleteTask, toggleTaskComplete } from "@/lib/actions/tasks"
 import { setLogValue, toggleLog } from "@/lib/actions/logs";
 import { Object3D } from "./Object3D";
 import { TasksCard, LookCard, HabitsCard } from "./cards";
-import { AddCard } from "./AddCard";
+import { AddCard } from "./CardForm";
 import { YearStrip, YearView } from "./Year";
 import { SummitPanel } from "./Summit";
 import { Wheel } from "./Wheel";

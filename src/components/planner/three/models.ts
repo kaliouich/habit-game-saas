@@ -13,6 +13,14 @@ function base(fov: number, position: [number, number, number], lookAt: [number, 
   return { scene, camera };
 }
 
+/** Regroupe l'objet (pas les lumières, qui restent fixes) pour l'animer. */
+function pivot(scene: THREE.Scene) {
+  const group = new THREE.Group();
+  group.add(...scene.children.filter((c) => !(c instanceof THREE.Light)));
+  scene.add(group);
+  return group;
+}
+
 function lights(scene: THREE.Scene, sky = 0.9, sun = 1.6) {
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd89a9a, sky));
   const key = new THREE.DirectionalLight(0xffffff, sun);
@@ -184,17 +192,44 @@ function glass(): Model {
   scene.add(rim);
   scene.add(mesh(new THREE.CylinderGeometry(radius(0.2), radius(0), 0.2, 48), new THREE.MeshPhysicalMaterial({ color: 0xdfe8ee, transparent: true, opacity: 0.7, roughness: 0.05 }), -H / 2 + 0.1));
   const water = mesh(new THREE.BufferGeometry(), new THREE.MeshPhysicalMaterial({ color: 0x1686d9, transparent: true, opacity: 0.85, roughness: 0.15, envMapIntensity: 0.4 }));
-  scene.add(water);
+  const surface = mesh(new THREE.BufferGeometry(), water.material);
+  scene.add(water, surface);
+  const group = pivot(scene);
+  const wave = (x: number, z: number, t: number, amp: number) => amp * (Math.sin(x * 4 + t * 5) + Math.cos(z * 5 - t * 4)) * 0.5;
+  let height = 0;
+  /** Déforme la surface et le bord haut du volume avec la même vague. */
+  const ripple = (t: number, amp: number) => {
+    for (const [target, top] of [[surface, 0], [water, height / 2]] as const) {
+      const p = target.geometry.attributes.position;
+      if (!p) continue;
+      for (let i = 0; i < p.count; i++) {
+        if (target === water && p.getY(i) < 0) continue;
+        p.setY(i, top + wave(p.getX(i), p.getZ(i), t, Math.min(amp, height * 0.6)));
+      }
+      p.needsUpdate = true;
+      target.geometry.computeVertexNormals();
+    }
+  };
   return {
     scene,
     camera,
+    pivot: group,
+    turnLimit: 1.6,
+    animate(t, energy) {
+      if (water.visible) ripple(t, 0.025 + energy * 0.11);
+    },
     reflective: true,
     update(value) {
       const h = Math.min(value, 1) * (H - 0.45);
-      water.visible = h > 0.01;
+      water.visible = surface.visible = h > 0.01;
+      height = Math.max(h, 0.01);
+      const top = radius(h + 0.2) - 0.05;
       water.geometry.dispose();
-      water.geometry = new THREE.CylinderGeometry(radius(h + 0.2) - 0.05, radius(0.2) - 0.05, Math.max(h, 0.01), 48);
+      water.geometry = new THREE.CylinderGeometry(top, radius(0.2) - 0.05, height, 48, 1, true);
       water.position.y = -H / 2 + 0.2 + h / 2;
+      surface.geometry.dispose();
+      surface.geometry = new THREE.RingGeometry(0.001, top, 48, 10).rotateX(-Math.PI / 2);
+      surface.position.y = -H / 2 + 0.2 + h;
     },
   };
 }
@@ -251,6 +286,9 @@ function moon(): Model {
   return {
     scene,
     camera,
+    pivot: pivot(scene),
+    spin: 0.25,
+    turnLimit: 3,
     fit: 30,
     update(value) {
       // Nouvelle lune (lumière derrière) → pleine lune (lumière de face).
@@ -276,6 +314,8 @@ function button(): Model {
   return {
     scene,
     camera,
+    pivot: pivot(scene),
+    float: 0.05,
     fit: 31,
     reflective: true,
     update(value) {
@@ -306,6 +346,8 @@ function kettlebell(): Model {
   return {
     scene,
     camera,
+    pivot: pivot(scene),
+    turnLimit: 0.7,
     fit: 27,
     reflective: true,
     update(_value, label = "0") {

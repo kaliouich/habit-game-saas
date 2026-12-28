@@ -90,23 +90,48 @@ export function TasksCard({ tasks, commit }: { tasks: PlannerTask[]; commit: Com
 function DragArea({
   onMove,
   onEnd,
+  vertical,
+  accept,
   ...props
 }: Omit<HTMLAttributes<HTMLDivElement>, "onPointerMove"> & {
   onMove: (e: PointerEvent<HTMLDivElement>) => void;
   onEnd: () => void;
+  /** Seul un glissé vertical saisit : l'horizontal fait tourner l'objet. */
+  vertical?: boolean;
+  /** Refuse la saisie selon le point de départ (le reste fait tourner). */
+  accept?: (e: PointerEvent<HTMLDivElement>) => boolean;
 }) {
+  const start = useRef<{ x: number; y: number; taken: boolean | null } | null>(null);
+  const move = (e: PointerEvent<HTMLDivElement>) => {
+    const from = start.current;
+    if (!from) return;
+    if (from.taken === null) {
+      const dx = Math.abs(e.clientX - from.x);
+      const dy = Math.abs(e.clientY - from.y);
+      if (Math.max(dx, dy) < 8) return;
+      from.taken = dy > dx;
+    }
+    if (from.taken) onMove(e);
+  };
+  const end = () => {
+    start.current = null;
+    onEnd();
+  };
+
   return (
     <div
       {...props}
       onPointerDown={(e) => {
+        if (accept && !accept(e)) return;
         e.currentTarget.setPointerCapture(e.pointerId);
-        onMove(e);
+        start.current = { x: e.clientX, y: e.clientY, taken: vertical ? null : true };
+        move(e);
       }}
       onPointerMove={(e) => {
-        if (e.currentTarget.hasPointerCapture(e.pointerId)) onMove(e);
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e);
       }}
-      onPointerUp={onEnd}
-      onPointerCancel={onEnd}
+      onPointerUp={end}
+      onPointerCancel={end}
     />
   );
 }
@@ -156,6 +181,7 @@ function GlassCard(props: LookProps) {
         aria-valuemin={0}
         aria-valuemax={target}
         aria-valuenow={shown}
+        vertical
         onKeyDown={(e) => {
           if (e.key === "ArrowUp") change(value + 1);
           else if (e.key === "ArrowDown") change(value - 1);
@@ -227,6 +253,12 @@ function MoonCard(props: LookProps) {
         aria-valuemax={max}
         aria-valuenow={shown}
         aria-valuetext={hours(shown)}
+        // Sur l'anneau on règle l'heure ; au centre on fait tourner la lune.
+        accept={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          const ring = (Math.min(r.width, r.height) * 52) / 120;
+          return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) > ring * 0.7;
+        }}
         onKeyDown={(e) => {
           if (e.key === "ArrowUp" || e.key === "ArrowRight") change(value + 15);
           else if (e.key === "ArrowDown" || e.key === "ArrowLeft") change(value - 15);

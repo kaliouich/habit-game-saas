@@ -267,10 +267,26 @@
         "CALORIES": "Calories"
       },
       "targetPlaceholder": "Objectif/jour ({suffix})",
-      "unitLabelPlaceholder": "libellé de l'unité…"
+      "unitLabelPlaceholder": "libellé de l'unité…",
+      "look": "Visuel sur le planner",
+      "noLook": "Sans visuel",
+      "looks": {
+        "GLASS": "Verre",
+        "MOON": "Lune",
+        "KETTLEBELL": "Poids",
+        "BUTTON": "Bouton"
+      }
     },
-    "dayStart": { "label": "La journée commence à", "hint": "Les coches avant cette heure comptent encore pour la veille." },
-    "schedule": {"label": "Jours", "everyDay": "Tous les jours", "someDays": "{count, plural, one {# jour par semaine} other {# jours par semaine}} — les autres jours ne cassent jamais ta série", "restDay": "Jour de repos"},
+    "dayStart": {
+      "label": "La journée commence à",
+      "hint": "Les coches avant cette heure comptent encore pour la veille."
+    },
+    "schedule": {
+      "label": "Jours",
+      "everyDay": "Tous les jours",
+      "someDays": "{count, plural, one {# jour par semaine} other {# jours par semaine}} — les autres jours ne cassent jamais ta série",
+      "restDay": "Jour de repos"
+    },
     "habitMenu": {
       "editAria": "Modifier {name}",
       "name": "Nom",
@@ -299,7 +315,15 @@
       "pause": "Pause",
       "pausedUntil": "En pause jusqu'au {date} — la série ne sera pas cassée.",
       "save": "Enregistrer",
-      "archive": "Archiver"
+      "archive": "Archiver",
+      "look": "Visuel sur le planner",
+      "noLook": "Sans visuel",
+      "looks": {
+        "GLASS": "Verre",
+        "MOON": "Lune",
+        "KETTLEBELL": "Poids",
+        "BUTTON": "Bouton"
+      }
     },
     "valueCell": {
       "target": "Objectif : {target}{suffix}",
@@ -688,6 +712,30 @@
         "love": "Cœur",
         "fun": "Loisirs"
       }
+    },
+    "card": {
+      "of": "{value} sur {target} {unit}",
+      "more": "Ajouter",
+      "less": "Retirer",
+      "add": "Nouvelle carte",
+      "name": "Nom",
+      "target": "Objectif par jour",
+      "unitLabel": "Unité (verres, pages…)",
+      "unit": "Unité",
+      "look": "Visuel",
+      "create": "Créer",
+      "cancel": "Annuler",
+      "error": "Impossible de créer la carte"
+    },
+    "units": {
+      "glasses": "verres",
+      "rounds": "tours"
+    },
+    "looks": {
+      "GLASS": "Verre",
+      "MOON": "Lune",
+      "KETTLEBELL": "Poids",
+      "BUTTON": "Bouton"
     }
   }
 }

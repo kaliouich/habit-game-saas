@@ -26,7 +26,7 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
   const trialDays = 14 + user.referralCreditMonths * 30;
   const month = currentMonth(user.timezone, user.dayStartHour);
   const recapUrl = `${APP_URL}/recap/${user.id}/${month}`;
-  const habitCount = await prisma.habit.count({ where: { userId: user.id } });
+  const habitCount = await prisma.habit.count({ where: { userId: user.id, card: null } });
   const t = await getTranslations("Billing");
 
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { CARD_CONFIG, CARD_LOOKS, type CardLook } from "@/lib/config";
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -28,6 +29,7 @@ interface HabitMenuProps {
   scheduleDays?: number[];
   /** Rappel "HH:MM" — notification locale de l'app mobile. */
   reminderTime?: string | null;
+  card?: CardLook | null;
 }
 
 /** V2 : édition d'une habitude (nom, emoji, goal) + archivage, dans un popover.
@@ -37,7 +39,7 @@ interface HabitMenuProps {
  *  Phase 1 roadmap : l'unité n'est pas éditable après création (des logs
  *  existants perdraient leur sens — ex. "1" en TIMES vs "1" en STEPS) ; seule
  *  la cible/jour et le libellé libre (COUNT) le sont. */
-export function HabitMenu({ habitId, name, emoji, type, goal, tags, plan, today, unit, targetValue, unitLabel, scheduleDays, reminderTime }: HabitMenuProps) {
+export function HabitMenu({ habitId, name, emoji, type, goal, tags, plan, today, unit, targetValue, unitLabel, scheduleDays, reminderTime, card }: HabitMenuProps) {
   const t = useTranslations("Dashboard.habitMenu");
   const ref = useRef<HTMLDetailsElement>(null);
   // .sidebar a un position:sticky (pour rester visible au scroll), qui crée
@@ -58,6 +60,8 @@ export function HabitMenu({ habitId, name, emoji, type, goal, tags, plan, today,
 
   const [days, setDays] = useState<number[]>(scheduleDays ?? []);
   const [remind, setRemind] = useState(reminderTime ?? "");
+  const [look, setLook] = useState<CardLook | "">(card ?? "");
+  const looks = CARD_LOOKS.filter((key) => (CARD_CONFIG[key].units as readonly string[]).includes(unit ?? "TIMES"));
   const [note, setNote] = useState<string | null>(null);
   const [noteLoaded, setNoteLoaded] = useState(false);
   const [noteError, setNoteError] = useState<string | null>(null);
@@ -121,6 +125,7 @@ export function HabitMenu({ habitId, name, emoji, type, goal, tags, plan, today,
                   goal: newGoal,
                   ...(newTags !== undefined && { tags: newTags }),
                   ...(isBuild && { scheduleDays: days, reminderTime: remind || null }),
+                  ...(isBuild && looks.length > 0 && { card: look || null }),
                   ...(isQuantified && { targetValue: targetRaw === "" ? null : Number(targetRaw) }),
                   ...(isQuantified && unit === "COUNT" && { unitLabel: newUnitLabel }),
                 });
@@ -146,6 +151,19 @@ export function HabitMenu({ habitId, name, emoji, type, goal, tags, plan, today,
               <Link href={`/app/habit/${habitId}`} className="habitmenu__insights">
                 📊 {t("insights")}
               </Link>
+            )}
+            {isBuild && looks.length > 0 && (
+              <label>
+                {t("look")}
+                <select value={look} onChange={(e) => setLook(e.target.value as CardLook | "")}>
+                  <option value="">{t("noLook")}</option>
+                  {looks.map((key) => (
+                    <option key={key} value={key}>
+                      {CARD_CONFIG[key].emoji} {t(`looks.${key}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
             {isBuild && <WeekdayPicker value={days} onChange={setDays} disabled={isPending} />}
             {isBuild && (

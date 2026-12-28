@@ -1,3 +1,4 @@
+import type { CardLook } from "@/lib/config";
 import { getTranslations } from "next-intl/server";
 import type { HabitUnit, MonthStats, QuitStreak } from "@/lib/stats";
 import { isDueOn, type ISODate, type MonthKey } from "@/lib/dates";
@@ -36,6 +37,7 @@ export interface DashboardHabit {
   targetValue?: number | null;
   unitLabel?: string | null;
   logValues?: Map<ISODate, number>;
+  card?: CardLook | null;
 }
 
 interface DashboardProps {

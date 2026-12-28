@@ -8,11 +8,12 @@ import { APP_NAME, PLANNER_TARGETS, SUMMIT_STEPS } from "@/lib/config";
 import { nextDay } from "@/lib/dates";
 import { computeDayScore } from "@/lib/stats";
 import type { PlannerData } from "@/lib/plannerData";
-import { setDayValue, addFocusRound, setTaskSlot, setHardDay, saveSummit, setSummitToday, saveWheel } from "@/lib/actions/planner";
+import { setTaskSlot, setHardDay, saveSummit, setSummitToday, saveWheel } from "@/lib/actions/planner";
 import { createTask, deleteTask, toggleTaskComplete } from "@/lib/actions/tasks";
 import { setLogValue, toggleLog } from "@/lib/actions/logs";
 import { Object3D } from "./Object3D";
-import { FocusCard, HabitsCard, MoveCard, SleepCard, TasksCard, WaterCard } from "./cards";
+import { TasksCard, LookCard, HabitsCard } from "./cards";
+import { AddCard } from "./AddCard";
 import { YearStrip, YearView } from "./Year";
 import { SummitPanel } from "./Summit";
 import { Wheel } from "./Wheel";
@@ -20,8 +21,6 @@ import { play } from "./sound";
 import styles from "./planner.module.css";
 
 export type Change =
-  | { type: "water" | "sleepMinutes" | "moveMinutes"; value: number }
-  | { type: "focus" }
   | { type: "hardDay"; value: boolean }
   | { type: "summit"; label: string }
   | { type: "summitDay"; done: boolean }
@@ -34,8 +33,6 @@ export type Change =
 
 function reduce(data: PlannerData, c: Change): PlannerData {
   switch (c.type) {
-    case "focus":
-      return { ...data, focusRounds: data.focusRounds + 1 };
     case "hardDay":
       return { ...data, hardDay: c.value };
     case "summit":
@@ -71,9 +68,8 @@ function reduce(data: PlannerData, c: Change): PlannerData {
       return {
         ...data,
         habits: data.habits.map((h) => (h.id === c.id ? { ...h, value: c.value, done: c.value >= h.target } : h)),
+        cards: data.cards.map((h) => (h.id === c.id ? { ...h, value: c.value } : h)),
       };
-    default:
-      return { ...data, [c.type]: c.value };
   }
 }
 
@@ -95,10 +91,7 @@ export function Planner({ data }: { data: PlannerData }) {
 
   const score = computeDayScore({
     tasksDone: state.tasksDoneToday,
-    focusRounds: state.focusRounds,
-    sleepMinutes: state.sleepMinutes,
-    water: state.water,
-    moveMinutes: state.moveMinutes,
+    cards: state.cards.map((c) => ({ look: c.look, ratio: c.value / c.target })),
     habitsDue: state.habits.length,
     habitsDone: state.habits.filter((h) => h.done).length,
     hasHabits: state.hasHabits,
@@ -138,20 +131,17 @@ export function Planner({ data }: { data: PlannerData }) {
   /** « Par où commencer ? » : tire au sort une action qui reste à faire. */
   function roll() {
     const left = [
-      state.tasks.some((x) => x.slot === "today" && !x.done) && "tasks",
-      state.water < PLANNER_TARGETS.water && "water",
-      state.sleepMinutes === 0 && "sleep",
-      state.moveMinutes < PLANNER_TARGETS.moveMinutes && "move",
-      state.focusRounds < PLANNER_TARGETS.focusRounds && "focus",
-      state.habits.some((h) => !h.done) && "habits",
-    ].filter((x): x is string => !!x);
+      state.tasks.some((x) => x.slot === "today" && !x.done) && { key: "tasks", what: t("tasks.title", { count: PLANNER_TARGETS.tasks }) },
+      ...state.cards.map((c) => c.value < c.target && { key: c.id, what: c.name }),
+      state.habits.some((h) => !h.done) && { key: "habits", what: t("habits.title") },
+    ].filter((x): x is { key: string; what: string } => !!x);
     play("tick", muted);
     if (left.length === 0) {
       setToast({ text: t("nothingLeft"), confetti: false });
       return;
     }
-    const key = left[Math.floor(Math.random() * left.length)];
-    setToast({ text: t("startWith", { what: t(`${key}.title`, { count: PLANNER_TARGETS.tasks }) }), confetti: false });
+    const { key, what } = left[Math.floor(Math.random() * left.length)];
+    setToast({ text: t("startWith", { what }), confetti: false });
     const card = root.current?.querySelector<HTMLElement>(`[data-card="${key}"]`);
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     card?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
@@ -160,13 +150,11 @@ export function Planner({ data }: { data: PlannerData }) {
   }
 
   function commit(change: Change) {
-    play(change.type === "water" ? "drop" : change.type === "moveMinutes" ? "lift" : "tick", muted);
+    const look = change.type === "habit" ? state.cards.find((c) => c.id === change.id)?.look : undefined;
+    play(look === "GLASS" ? "drop" : look === "KETTLEBELL" ? "lift" : "tick", muted);
     startTransition(async () => {
       apply(change);
       switch (change.type) {
-        case "focus":
-          await addFocusRound();
-          break;
         case "toggleTask":
           await toggleTaskComplete({ taskId: change.id });
           break;
@@ -192,14 +180,12 @@ export function Planner({ data }: { data: PlannerData }) {
           await createTask({ title: change.title, dueDate: change.slot === "tomorrow" ? nextDay(state.today) : null });
           break;
         case "habit": {
-          const habit = state.habits.find((h) => h.id === change.id);
+          const habit = state.habits.find((h) => h.id === change.id) ?? state.cards.find((h) => h.id === change.id);
           if (!habit) break;
           if (habit.unit === "TIMES") await toggleLog({ habitId: change.id, date: state.today });
           else await setLogValue({ habitId: change.id, date: state.today, value: change.value });
           break;
         }
-        default:
-          await setDayValue({ field: change.type, value: change.value });
       }
     });
   }
@@ -286,11 +272,11 @@ export function Planner({ data }: { data: PlannerData }) {
 
           <div className={styles.cards}>
             <TasksCard tasks={state.tasks} commit={commit} />
-            <WaterCard water={state.water} commit={commit} />
-            <SleepCard minutes={state.sleepMinutes} commit={commit} />
-            <MoveCard minutes={state.moveMinutes} commit={commit} />
-            <FocusCard rounds={state.focusRounds} commit={commit} muted={muted} />
+            {state.cards.map((card) => (
+              <LookCard key={card.id} card={card} commit={commit} muted={muted} />
+            ))}
             <HabitsCard habits={state.habits} hasHabits={state.hasHabits} commit={commit} />
+            <AddCard />
           </div>
 
           <YearStrip today={state.today} history={state.history} score={score} />

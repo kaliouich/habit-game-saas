@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getLocale } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/user";
-import { canAddHabit, maxHabits } from "@/lib/quotas";
+import { billedHabits, canAddHabit, maxHabits } from "@/lib/quotas";
 import { rateLimit, RATE_LIMITS } from "@/lib/rateLimit";
 import { generateHabitsFromGoal, isAiOnboardingConfigured } from "@/lib/ai";
 import { LOCALE_LABELS, type Locale } from "@/i18n/config";
@@ -26,7 +26,7 @@ const STARTER_HABITS = [
 export async function seedStarterHabits(): Promise<{ ok: boolean; error?: string }> {
   const user = await getCurrentUser();
 
-  const existing = await prisma.habit.count({ where: { userId: user.id } });
+  const existing = await prisma.habit.count({ where: { userId: user.id, card: null } });
   if (existing > 0) {
     return { ok: false, error: "ALREADY_HAS_HABITS" };
   }
@@ -41,7 +41,7 @@ export async function seedStarterHabits(): Promise<{ ok: boolean; error?: string
       name: h.name,
       emoji: h.emoji,
       type: h.type,
-      position: i,
+      position: i + 10, // après les cartes de départ
       // QUIT démarre son compteur d'abstinence dès la création (voir actions/habits.ts).
       quitStartedAt: h.type === "QUIT" ? new Date() : null,
     })),
@@ -68,7 +68,8 @@ export async function createHabitsFromSelection(input: unknown): Promise<{ ok: b
   const drafts = z.array(HabitDraftSchema).min(1).max(6).parse(input);
   const user = await getCurrentUser();
 
-  const activeCount = await prisma.habit.count({ where: { userId: user.id, archivedAt: null } });
+  const active = await prisma.habit.findMany({ where: { userId: user.id, archivedAt: null }, select: { card: true } });
+  const activeCount = billedHabits(active);
   if (!canAddHabit(user.plan, activeCount)) {
     return { ok: false, created: 0, error: `Limite du plan ${user.plan} atteinte (${maxHabits(user.plan)} habitudes)` };
   }
@@ -153,6 +154,8 @@ export async function resetHabitsAction(): Promise<{ ok: boolean; deleted: numbe
   const [{ count }] = await prisma.$transaction([
     prisma.habit.deleteMany({ where: { userId: user.id } }),
     prisma.moodLog.deleteMany({ where: { userId: user.id } }),
+    // Sinon les cartes recréées reprendraient les anciennes saisies.
+    prisma.dayLog.updateMany({ where: { userId: user.id }, data: { water: 0, sleepMinutes: 0, moveMinutes: 0, focusRounds: 0 } }),
   ]);
   revalidatePath("/app");
   return { ok: true, deleted: count };

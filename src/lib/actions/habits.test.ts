@@ -6,7 +6,7 @@ vi.mock("next/cache", () => ({
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    habit: { count: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
+    habit: { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
   },
 }));
 
@@ -21,6 +21,41 @@ import { getCurrentUser } from "@/lib/user";
 const mockedPrisma = vi.mocked(prisma, { deep: true });
 const mockedGetCurrentUser = vi.mocked(getCurrentUser);
 
+/** n habitudes actives sans visuel. */
+const plain = (n: number) => Array.from({ length: n }, () => ({ card: null }));
+const withCards = (cards: number, others: number) => [...Array.from({ length: cards }, () => ({ card: "GLASS" })), ...plain(others)];
+
+describe("cartes et quota", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockedGetCurrentUser.mockResolvedValue({ id: "user_1", plan: "FREE" } as never);
+    mockedPrisma.habit.findFirst.mockResolvedValue(null);
+  });
+
+  it("les 4 cartes de départ ne prennent pas la place des 5 habitudes", async () => {
+    mockedPrisma.habit.findMany.mockResolvedValue(withCards(4, 4) as never);
+    expect(await createHabit({ name: "Gym" })).toEqual({ ok: true });
+  });
+
+  it("une cinquième carte compte dans le quota", async () => {
+    mockedPrisma.habit.findMany.mockResolvedValue(withCards(4, 5) as never);
+    const res = await createHabit({ name: "Pages", card: "GLASS", unit: "COUNT" });
+    expect(res.ok).toBe(false);
+    expect(mockedPrisma.habit.create).not.toHaveBeenCalled();
+  });
+
+  it("une carte libre reste possible quand les 5 habitudes sont prises, avec l'objectif du visuel", async () => {
+    mockedPrisma.habit.findMany.mockResolvedValue(withCards(3, 5) as never);
+    expect(await createHabit({ name: "Sieste", card: "MOON", unit: "MINUTES" })).toEqual({ ok: true });
+    expect(mockedPrisma.habit.create).toHaveBeenCalledWith({ data: expect.objectContaining({ card: "MOON", targetValue: 480 }) });
+  });
+
+  it("refuse une unité que le visuel ne sait pas afficher", async () => {
+    mockedPrisma.habit.findMany.mockResolvedValue([]);
+    expect(await createHabit({ name: "Eau", card: "GLASS", unit: "MINUTES" })).toEqual({ ok: false, error: "BAD_UNIT" });
+  });
+});
+
 describe("createHabit", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -29,7 +64,7 @@ describe("createHabit", () => {
   });
 
   it("crée une habitude BUILD classique en position 0 pour un compte sans habitude", async () => {
-    mockedPrisma.habit.count.mockResolvedValue(0);
+    mockedPrisma.habit.findMany.mockResolvedValue(plain(0) as never);
 
     const res = await createHabit({ name: "Gym", emoji: "🏋" });
 
@@ -49,7 +84,7 @@ describe("createHabit", () => {
   });
 
   it("place la nouvelle habitude juste après la dernière position existante", async () => {
-    mockedPrisma.habit.count.mockResolvedValue(2);
+    mockedPrisma.habit.findMany.mockResolvedValue(plain(2) as never);
     mockedPrisma.habit.findFirst.mockResolvedValue({ position: 4 } as never);
 
     await createHabit({ name: "Reading" });
@@ -60,7 +95,7 @@ describe("createHabit", () => {
   });
 
   it("une habitude QUIT démarre son compteur d'abstinence à la création", async () => {
-    mockedPrisma.habit.count.mockResolvedValue(0);
+    mockedPrisma.habit.findMany.mockResolvedValue(plain(0) as never);
     const before = Date.now();
 
     await createHabit({ name: "No smoking", type: "QUIT" });
@@ -71,7 +106,7 @@ describe("createHabit", () => {
   });
 
   it("refuse la création au-delà du quota du plan FREE, sans toucher la base", async () => {
-    mockedPrisma.habit.count.mockResolvedValue(5); // FREE = 5 habitudes actives max
+    mockedPrisma.habit.findMany.mockResolvedValue(plain(5) as never); // FREE = 5 habitudes actives max
 
     const res = await createHabit({ name: "Une de trop" });
 
@@ -82,7 +117,7 @@ describe("createHabit", () => {
 
   it("un compte PRO n'est pas plafonné à la même limite qu'un compte FREE", async () => {
     mockedGetCurrentUser.mockResolvedValue({ id: "user_1", plan: "PRO" } as never);
-    mockedPrisma.habit.count.mockResolvedValue(5); // aurait bloqué un FREE
+    mockedPrisma.habit.findMany.mockResolvedValue(plain(5) as never); // aurait bloqué un FREE
 
     const res = await createHabit({ name: "Habitude PRO" });
 
@@ -92,11 +127,11 @@ describe("createHabit", () => {
 
   it("rejette un nom vide avant tout appel à la base", async () => {
     await expect(createHabit({ name: "" })).rejects.toThrow();
-    expect(mockedPrisma.habit.count).not.toHaveBeenCalled();
+    expect(mockedPrisma.habit.findMany).not.toHaveBeenCalled();
   });
 
   it("une habitude COUNT garde son unitLabel, les autres unités l'ignorent", async () => {
-    mockedPrisma.habit.count.mockResolvedValue(0);
+    mockedPrisma.habit.findMany.mockResolvedValue(plain(0) as never);
 
     await createHabit({ name: "Verres d'eau", unit: "COUNT", unitLabel: "verres", targetValue: 8 });
     expect(mockedPrisma.habit.create).toHaveBeenLastCalledWith(

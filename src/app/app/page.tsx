@@ -1,5 +1,7 @@
+import { ensureStarterCards } from "@/lib/starterCards";
+import { FREE_CARDS } from "@/lib/config";
 import { redirect } from "next/navigation";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/user";
 import { getDashboardData, getTasksForDashboard } from "@/lib/data";
 import { currentMonth, isValidMonthKey } from "@/lib/dates";
@@ -22,6 +24,14 @@ export default async function DashboardPage({
   const { month: rawMonth, view } = await searchParams; // Next 16 : searchParams est une Promise
   const user = await getCurrentUser();
 
+  const tp = await getTranslations("Planner");
+  await ensureStarterCards(user, {
+    GLASS: { name: tp("water.title"), unitLabel: tp("units.glasses") },
+    MOON: { name: tp("sleep.title"), unitLabel: null },
+    KETTLEBELL: { name: tp("move.title"), unitLabel: null },
+    BUTTON: { name: tp("focus.title"), unitLabel: tp("units.rounds") },
+  });
+
   // Accueil = le planner du jour ; la grille mensuelle reste sur ?view=grid et ?month=.
   if (!rawMonth && view !== "grid") {
     const data = await getPlannerData(user);
@@ -42,7 +52,7 @@ export default async function DashboardPage({
   const weekStartsOn = user.weekStartsOn === 0 ? 0 : 1;
   const locale = await getLocale();
 
-  const { stats, habits, today, activeCount, shieldedDates, quitStreaks } = await getDashboardData(
+  const { stats, habits, today, activeCards, billedCount, shieldedDates, quitStreaks } = await getDashboardData(
     user.id,
     month,
     user.timezone,
@@ -54,13 +64,13 @@ export default async function DashboardPage({
 
   return (
     <>
-      {habits.length === 0 && <OnboardingBanner />}
+      {habits.every((h) => h.card) && <OnboardingBanner />}
       <Dashboard
         month={month}
         stats={stats}
         habits={habits}
         today={today}
-        canAdd={canAddHabit(user.plan, activeCount)}
+        canAdd={canAddHabit(user.plan, billedCount) || activeCards < FREE_CARDS}
         limit={maxHabits(user.plan)}
         userEmail={user.email}
         plan={user.plan}

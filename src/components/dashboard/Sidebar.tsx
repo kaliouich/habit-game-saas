@@ -1,3 +1,4 @@
+import type { CardLook } from "@/lib/config";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { APP_NAME, type BoardSkinKey } from "@/lib/config";
@@ -28,6 +29,7 @@ interface SidebarHabit {
   unitLabel?: string | null;
   scheduleDays?: number[];
   reminderTime?: string | null;
+  card?: CardLook | null;
 }
 
 interface SidebarProps {
@@ -114,6 +116,7 @@ export async function Sidebar({ month, habits, stats, canAdd, limit, userEmail, 
                   unitLabel={h.unitLabel}
                   scheduleDays={h.scheduleDays}
                   reminderTime={h.reminderTime}
+                  card={h.card}
                 />
               </li>
             );

@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { createHabit } from "@/lib/actions/habits";
-import { HABIT_UNITS } from "@/lib/config";
+import { HABIT_UNITS , CARD_CONFIG, CARD_LOOKS, type CardLook } from "@/lib/config";
 import { WeekdayPicker } from "./WeekdayPicker";
 
 /** V2 : ajout inline dans la sidebar, comme une nouvelle ligne du tableur. */
@@ -15,6 +15,8 @@ export function AddHabitForm({ canAdd, limit }: { canAdd: boolean; limit: number
   const [type, setType] = useState<"BUILD" | "QUIT">("BUILD");
   const [unit, setUnit] = useState<string>("TIMES");
   const [days, setDays] = useState<number[]>([]);
+  const [card, setCard] = useState<CardLook | "">("");
+  const [target, setTarget] = useState("");
 
   if (!canAdd) {
     return <p className="sidebar__limit">{t("limitReached", { limit })}</p>;
@@ -42,6 +44,7 @@ export function AddHabitForm({ canAdd, limit }: { canAdd: boolean; limit: number
             name,
             emoji: emoji || undefined,
             type: formType,
+            card: formType === "BUILD" && card ? card : null,
             unit: formType === "BUILD" ? formUnit : "TIMES",
             targetValue: targetRaw === "" ? undefined : Number(targetRaw),
             unitLabel: unitLabel || undefined,
@@ -52,6 +55,8 @@ export function AddHabitForm({ canAdd, limit }: { canAdd: boolean; limit: number
             setType("BUILD");
             setUnit("TIMES");
             setDays([]);
+            setCard("");
+            setTarget("");
             setError(null);
           } else {
             setError(res.error ?? t("genericError"));
@@ -78,6 +83,26 @@ export function AddHabitForm({ canAdd, limit }: { canAdd: boolean; limit: number
       {type === "BUILD" && (
         <div className="addhabit__extra">
           <select
+            className="addhabit__unit"
+            aria-label={t("look")}
+            title={t("look")}
+            value={card}
+            onChange={(e) => {
+              const next = e.target.value as CardLook | "";
+              setCard(next);
+              // Le visuel impose son unité et propose son objectif.
+              setUnit(next ? CARD_CONFIG[next].units[0] : "TIMES");
+              setTarget(next ? String(CARD_CONFIG[next].target) : "");
+            }}
+          >
+            <option value="">{t("noLook")}</option>
+            {CARD_LOOKS.map((key) => (
+              <option key={key} value={key}>
+                {CARD_CONFIG[key].emoji} {t(`looks.${key}`)}
+              </option>
+            ))}
+          </select>
+          <select
             name="unit"
             className="addhabit__unit"
             value={unit}
@@ -85,7 +110,7 @@ export function AddHabitForm({ canAdd, limit }: { canAdd: boolean; limit: number
             title={t("unitTitle")}
             aria-label={t("unitTitle")}
           >
-            {HABIT_UNITS.map((u) => (
+            {HABIT_UNITS.filter((u) => !card || (CARD_CONFIG[card].units as readonly string[]).includes(u.key)).map((u) => (
               <option key={u.key} value={u.key}>
                 {t(`units.${u.key}`)}
               </option>
@@ -95,6 +120,8 @@ export function AddHabitForm({ canAdd, limit }: { canAdd: boolean; limit: number
             <>
               <input
                 name="targetValue"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
                 type="number"
                 step="any"
                 min={0}

@@ -1,0 +1,2 @@
+CREATE TYPE "HabitCard" AS ENUM ('GLASS', 'MOON', 'KETTLEBELL', 'BUTTON');
+ALTER TABLE "Habit" ADD COLUMN "card" "HabitCard";

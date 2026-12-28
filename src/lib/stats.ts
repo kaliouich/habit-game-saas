@@ -13,7 +13,7 @@ import {
   prevDay,
   monthOf,
 } from "./dates";
-import { PLANNER_POINTS, PLANNER_TARGETS, RANKS } from "./config";
+import { CARD_CONFIG, CARD_LOOKS, PLANNER_POINTS, PLANNER_TARGETS, RANKS, type CardLook } from "./config";
 
 export type HabitUnit = "TIMES" | "MINUTES" | "HOURS" | "COUNT" | "STEPS" | "KM" | "CALORIES";
 
@@ -47,6 +47,7 @@ export interface HabitWithLogs {
   /** Valeur brute par jour (même hors `loggedDates`, ex. 6250/10000 pas — un
    *  jour incomplet reste affiché avec sa progression). */
   logValues?: Map<ISODate, number>;
+  card?: CardLook | null;
 }
 
 export interface HabitAnalysis {
@@ -567,36 +568,36 @@ export function computeLifetimeProgress(habits: { loggedDates: Set<ISODate> }[])
 
 export interface DayScoreInput {
   tasksDone: number;
-  focusRounds: number;
-  sleepMinutes: number;
+  /** Cartes prévues ce jour-là, avec leur avancement de 0 à 1. */
+  cards: readonly { look: CardLook; ratio: number }[];
   habitsDone: number;
-  /** Habitudes prévues ce jour-là (hors pauses). */
+  /** Habitudes prévues ce jour-là (hors cartes et pauses). */
   habitsDue: number;
   /** Faux tant que le compte n'a aucune habitude : les points restent à gagner. */
   hasHabits: boolean;
-  water: number;
-  moveMinutes: number;
   /** Jour difficile : la moitié du travail vaut une journée entière. */
   hardDay?: boolean;
 }
 
-/** Chaque part = min(fait / objectif, 1) × points. Un jour de repos (aucune
- *  habitude prévue) donne les points d'habitudes au lieu de les rendre
- *  impossibles à gagner. */
+/** Tâches : 30 points. Les 70 autres vont aux visuels présents (deux cartes du même
+ *  visuel se partagent son poids) et aux habitudes : retirer une carte répartit ses
+ *  points sur le reste. Un jour de repos donne les points d'habitudes. */
 export function computeDayScore(d: DayScoreInput): number {
   const part = (done: number, target: number) => Math.min(Math.max(done / target, 0), 1);
   const habits = d.habitsDue > 0 ? part(d.habitsDone, d.habitsDue) : d.hasHabits ? 1 : 0;
-  const active =
-    d.tasksDone > 0 || d.focusRounds > 0 || d.sleepMinutes > 0 || d.habitsDone > 0 || d.water > 0 || d.moveMinutes > 0;
-  // Sans aucune action, un jour de repos vaut 0 et non 15 : rien n'a été joué.
+  const active = d.tasksDone > 0 || d.habitsDone > 0 || d.cards.some((c) => c.ratio > 0);
+  // Sans aucune action, un jour de repos vaut 0 : rien n'a été joué.
   if (!active) return 0;
-  const total =
-    part(d.tasksDone, PLANNER_TARGETS.tasks) * PLANNER_POINTS.tasks +
-      part(d.focusRounds, PLANNER_TARGETS.focusRounds) * PLANNER_POINTS.focus +
-      part(d.sleepMinutes, PLANNER_TARGETS.sleepMinutes) * PLANNER_POINTS.sleep +
-      habits * PLANNER_POINTS.habits +
-      part(d.water, PLANNER_TARGETS.water) * PLANNER_POINTS.water +
-      part(d.moveMinutes, PLANNER_TARGETS.moveMinutes) * PLANNER_POINTS.move;
+
+  let weight: number = PLANNER_POINTS.habits;
+  let earned = habits * PLANNER_POINTS.habits;
+  for (const look of CARD_LOOKS) {
+    const ratios = d.cards.filter((c) => c.look === look).map((c) => part(c.ratio, 1));
+    if (ratios.length === 0) continue;
+    weight += CARD_CONFIG[look].points;
+    earned += (ratios.reduce((a, b) => a + b, 0) / ratios.length) * CARD_CONFIG[look].points;
+  }
+  const total = part(d.tasksDone, PLANNER_TARGETS.tasks) * PLANNER_POINTS.tasks + (earned / weight) * PLANNER_POINTS.rest;
   return Math.round(d.hardDay ? Math.min(total * 2, 100) : total);
 }
 
@@ -606,6 +607,10 @@ export interface PlannerHabit {
   scheduleDays?: readonly number[];
   loggedDates: Set<ISODate>;
   pausedDates?: Set<ISODate>;
+  /** Carte du planner : comptée à part, avec sa valeur du jour. */
+  card?: CardLook | null;
+  target?: number;
+  values?: Map<ISODate, number>;
 }
 
 /** Habitudes qui comptent pour le score d'un jour donné. Une habitude existe à
@@ -614,13 +619,20 @@ export function habitsForDay(habits: readonly PlannerHabit[], date: ISODate) {
   let due = 0;
   let done = 0;
   let has = false;
+  const cards: { look: CardLook; ratio: number }[] = [];
   for (const h of habits) {
     if (h.archivedDay && date >= h.archivedDay) continue;
-    if (date < h.createdDay && !h.loggedDates.has(date)) continue;
+    if (date < h.createdDay && !h.loggedDates.has(date) && !h.values?.has(date)) continue;
+    if (h.card) {
+      if (isDueOn(h.scheduleDays, date) && !h.pausedDates?.has(date)) {
+        cards.push({ look: h.card, ratio: Math.min((h.values?.get(date) ?? 0) / (h.target || 1), 1) });
+      }
+      continue;
+    }
     has = true;
     if (!isDueOn(h.scheduleDays, date) || h.pausedDates?.has(date)) continue;
     due++;
     if (h.loggedDates.has(date)) done++;
   }
-  return { habitsDue: due, habitsDone: done, hasHabits: has };
+  return { habitsDue: due, habitsDone: done, hasHabits: has, cards };
 }

@@ -129,8 +129,21 @@ export function habitUnitConfig(key: string): (typeof HABIT_UNITS)[number] {
 }
 
 /** Planner : objectifs d'une journée et barème sur 100 (voir computeDayScore). */
-export const PLANNER_TARGETS = { tasks: 3, focusRounds: 4, sleepMinutes: 480, water: 8, moveMinutes: 30 } as const;
-export const PLANNER_POINTS = { tasks: 30, focus: 20, sleep: 15, habits: 15, water: 10, move: 10 } as const;
+export const PLANNER_TARGETS = { tasks: 3 } as const;
+/** Les tâches valent 30 ; les 70 restants se partagent entre les visuels présents et les habitudes. */
+export const PLANNER_POINTS = { tasks: 30, rest: 70, habits: 15 } as const;
+
+export const CARD_LOOKS = ["GLASS", "MOON", "KETTLEBELL", "BUTTON"] as const;
+export type CardLook = (typeof CARD_LOOKS)[number];
+/** `units[0]` = unité par défaut ; `points` = poids dans le score ; `key` = messages Planner.<key>. */
+export const CARD_CONFIG = {
+  GLASS: { key: "water", emoji: "💧", units: ["COUNT"], target: 8, points: 10 },
+  MOON: { key: "sleep", emoji: "🌙", units: ["MINUTES"], target: 480, points: 15 },
+  KETTLEBELL: { key: "move", emoji: "🏋️", units: ["MINUTES", "COUNT", "STEPS", "KM", "CALORIES"], target: 30, points: 10 },
+  BUTTON: { key: "focus", emoji: "🎯", units: ["COUNT"], target: 4, points: 20 },
+} as const satisfies Record<CardLook, { key: string; emoji: string; units: readonly HabitUnitKey[]; target: number; points: number }>;
+/** Cartes hors quota : elles ne prennent pas la place d'une habitude. */
+export const FREE_CARDS = 4;
 export const FOCUS_PRESETS = [15, 25, 45] as const;
 export const SUMMIT_STEPS = 7;
 export const WHEEL_MAX = 10;

@@ -78,6 +78,14 @@ enum HabitUnit {
   CALORIES
 }
 
+/// Visuel 3D sur le planner ; null = habitude cochée dans la liste.
+enum HabitCard {
+  GLASS
+  MOON
+  KETTLEBELL
+  BUTTON
+}
+
 model Habit {
   id             String         @id @default(cuid())
   userId         String
@@ -100,6 +108,7 @@ model Habit {
   unit           HabitUnit      @default(TIMES)
   targetValue    Float?
   unitLabel      String? // libellé libre pour COUNT : « verres », « pages »…
+  card           HabitCard?
   // QUIT uniquement : début de la période d'abstinence en cours (dernière
   // rechute, ou création si aucune) — voir lib/actions/quit.ts.
   quitStartedAt  DateTime?

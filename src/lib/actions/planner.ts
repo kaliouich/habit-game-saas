@@ -7,42 +7,6 @@ import { getCurrentUser } from "@/lib/user";
 import { nextDay, todayInTz, weekStartOf } from "@/lib/dates";
 import { SUMMIT_STEPS, WHEEL_AREAS, WHEEL_MAX } from "@/lib/config";
 
-const SetDayValueSchema = z.discriminatedUnion("field", [
-  z.object({ field: z.literal("water"), value: z.number().int().min(0).max(30) }),
-  z.object({ field: z.literal("sleepMinutes"), value: z.number().int().min(0).max(960) }),
-  z.object({ field: z.literal("moveMinutes"), value: z.number().int().min(0).max(600) }),
-]);
-
-/** Le jour est toujours calculé côté serveur : on ne réécrit pas le passé. */
-export async function setDayValue(input: unknown): Promise<{ ok: boolean }> {
-  const { field, value } = SetDayValueSchema.parse(input);
-  const user = await getCurrentUser();
-  const date = todayInTz(user.timezone, user.dayStartHour);
-
-  await prisma.dayLog.upsert({
-    where: { userId_date: { userId: user.id, date } },
-    create: { userId: user.id, date, [field]: value },
-    update: { [field]: value },
-  });
-
-  revalidatePath("/app");
-  return { ok: true };
-}
-
-export async function addFocusRound(): Promise<{ ok: boolean }> {
-  const user = await getCurrentUser();
-  const date = todayInTz(user.timezone, user.dayStartHour);
-
-  await prisma.dayLog.upsert({
-    where: { userId_date: { userId: user.id, date } },
-    create: { userId: user.id, date, focusRounds: 1 },
-    update: { focusRounds: { increment: 1 } },
-  });
-
-  revalidatePath("/app");
-  return { ok: true };
-}
-
 const SetTaskSlotSchema = z.object({
   taskId: z.string().min(1),
   slot: z.enum(["today", "tomorrow", "inbox"]),

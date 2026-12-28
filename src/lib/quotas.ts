@@ -1,8 +1,17 @@
-import { PLAN_LIMITS } from "./config";
+import { FREE_CARDS, PLAN_LIMITS, type CardLook } from "./config";
 import type { MonthKey } from "./dates";
 
 export function canAddHabit(plan: "FREE" | "PRO", activeHabitCount: number): boolean {
   return activeHabitCount < PLAN_LIMITS[plan].maxHabits;
+}
+
+/** Habitudes actives qui comptent dans le quota : les 4 premières cartes sont offertes. */
+export function billedHabits(active: readonly { card?: CardLook | null }[]): number {
+  return active.length - Math.min(active.filter((h) => h.card).length, FREE_CARDS);
+}
+
+export function fitsQuota(plan: "FREE" | "PRO", active: readonly { card?: CardLook | null }[], card?: CardLook | null): boolean {
+  return billedHabits([...active, { card }]) <= PLAN_LIMITS[plan].maxHabits;
 }
 
 export function maxHabits(plan: "FREE" | "PRO"): number {

@@ -267,10 +267,26 @@
         "CALORIES": "Calorías"
       },
       "targetPlaceholder": "Objetivo/día ({suffix})",
-      "unitLabelPlaceholder": "etiqueta de la unidad…"
+      "unitLabelPlaceholder": "etiqueta de la unidad…",
+      "look": "Visual en el planner",
+      "noLook": "Sin visual",
+      "looks": {
+        "GLASS": "Vaso",
+        "MOON": "Luna",
+        "KETTLEBELL": "Pesa",
+        "BUTTON": "Botón"
+      }
     },
-    "dayStart": { "label": "El día empieza a las", "hint": "Los registros antes de esta hora cuentan para el día anterior." },
-    "schedule": {"label": "Días", "everyDay": "Todos los días", "someDays": "{count, plural, one {# día a la semana} other {# días a la semana}} — los demás días nunca rompen tu racha", "restDay": "Día de descanso"},
+    "dayStart": {
+      "label": "El día empieza a las",
+      "hint": "Los registros antes de esta hora cuentan para el día anterior."
+    },
+    "schedule": {
+      "label": "Días",
+      "everyDay": "Todos los días",
+      "someDays": "{count, plural, one {# día a la semana} other {# días a la semana}} — los demás días nunca rompen tu racha",
+      "restDay": "Día de descanso"
+    },
     "habitMenu": {
       "editAria": "Editar {name}",
       "name": "Nombre",
@@ -299,7 +315,15 @@
       "pause": "Pausar",
       "pausedUntil": "Pausado hasta {date} — la racha no se romperá.",
       "save": "Guardar",
-      "archive": "Archivar"
+      "archive": "Archivar",
+      "look": "Visual en el planner",
+      "noLook": "Sin visual",
+      "looks": {
+        "GLASS": "Vaso",
+        "MOON": "Luna",
+        "KETTLEBELL": "Pesa",
+        "BUTTON": "Botón"
+      }
     },
     "valueCell": {
       "target": "Objetivo: {target}{suffix}",
@@ -688,6 +712,30 @@
         "love": "Amor",
         "fun": "Ocio"
       }
+    },
+    "card": {
+      "of": "{value} de {target} {unit}",
+      "more": "Añadir",
+      "less": "Quitar",
+      "add": "Nueva tarjeta",
+      "name": "Nombre",
+      "target": "Objetivo diario",
+      "unitLabel": "Unidad (vasos, páginas…)",
+      "unit": "Unidad",
+      "look": "Visual",
+      "create": "Crear",
+      "cancel": "Cancelar",
+      "error": "No se pudo crear la tarjeta"
+    },
+    "units": {
+      "glasses": "vasos",
+      "rounds": "rondas"
+    },
+    "looks": {
+      "GLASS": "Vaso",
+      "MOON": "Luna",
+      "KETTLEBELL": "Pesa",
+      "BUTTON": "Botón"
     }
   }
 }

@@ -1,3 +1,4 @@
+import { billedHabits } from "./quotas";
 import { prisma } from "./prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { computeMonthStats, computeQuitStreak, deriveLoggedDates, type HabitWithLogs, type MonthStats, type QuitStreak } from "./stats";
@@ -30,7 +31,8 @@ export interface DashboardData {
   habits: HabitWithLogs[];
   today: string;
   /** Habitudes non archivées — sert aux quotas de plan. */
-  activeCount: number;
+  activeCards: number;
+  billedCount: number;
   /** Boucliers consommés ce mois-ci (dates) — sert au compteur restant en UI. */
   shieldedDates: string[];
   /** QUIT uniquement (Phase 2 roadmap), clé = habitId. */
@@ -102,6 +104,7 @@ export async function getDashboardData(
     unit: h.unit,
     targetValue: h.targetValue,
     unitLabel: h.unitLabel,
+    card: h.card,
     logValues: new Map(h.logs.map((l) => [l.date, l.value])),
   }));
 
@@ -111,7 +114,9 @@ export async function getDashboardData(
   // "perfect day"…). Ces formules ne concernent donc que BUILD.
   const buildHabits = habits.filter((h) => h.type === "BUILD");
   const stats = computeMonthStats({ month, habits: buildHabits, moods, today, weekStartsOn, locale });
-  const activeCount = habitRows.filter((h) => h.archivedAt === null).length;
+  const active = habitRows.filter((h) => h.archivedAt === null);
+  const activeCards = active.filter((h) => h.card).length;
+  const billedCount = billedHabits(active);
 
   const shieldedDates = shieldedAll.filter((d) => d >= `${month}-01` && d <= monthEnd);
 
@@ -129,7 +134,7 @@ export async function getDashboardData(
     );
   }
 
-  return { stats, habits, today, activeCount, shieldedDates, quitStreaks };
+  return { stats, habits, today, activeCards, billedCount, shieldedDates, quitStreaks };
 }
 
 /**

@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type HTMLAttributes, type PointerEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { FOCUS_PRESETS, PLANNER_TARGETS } from "@/lib/config";
+import { FOCUS_PRESETS, PLANNER_TARGETS, habitUnitConfig } from "@/lib/config";
 import type { PlannerHabitRow, PlannerTask } from "@/lib/plannerData";
 import type { Change } from "./Planner";
 import { Object3D } from "./Object3D";
 import { play } from "./sound";
+import type { PlannerCardRow } from "@/lib/plannerData";
 import styles from "./planner.module.css";
 
 type Commit = (change: Change) => void;
@@ -112,44 +113,65 @@ function DragArea({
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
 
-export function WaterCard({ water, commit }: { water: number; commit: Commit }) {
-  const t = useTranslations("Planner.water");
-  const target = PLANNER_TARGETS.water;
+interface LookProps {
+  card: PlannerCardRow;
+  commit: Commit;
+  muted: boolean;
+}
+
+/** Une carte par habitude à visuel : le visuel choisit la manipulation. */
+export function LookCard(props: LookProps) {
+  const Look = { GLASS: GlassCard, MOON: MoonCard, KETTLEBELL: WeightCard, BUTTON: ButtonCard }[props.card.look];
+  return <Look {...props} />;
+}
+
+function useLook({ card, commit }: LookProps) {
+  const t = useTranslations("Planner");
+  const tu = useTranslations("Dashboard.addHabit.units");
+  const set = (value: number) => commit({ type: "habit", id: card.id, value: clamp(Math.round(value * 100) / 100, 0, 1_000_000) });
+  const unit = card.unit === "COUNT" ? (card.unitLabel ?? "") : habitUnitConfig(card.unit).suffix || tu(card.unit);
+  return { t, set, note: (value: number) => t("card.of", { value, target: card.target, unit }).trim() };
+}
+
+function GlassCard(props: LookProps) {
+  const { card } = props;
+  const { t, set, note } = useLook(props);
+  const { value, target } = card;
   const [preview, setPreview] = useState<number | null>(null);
   const live = useRef<number | null>(null);
-  const shown = preview ?? water;
+  const shown = preview ?? value;
   const [burst, setBurst] = useState(0);
-  const set = (value: number) => {
-    if (value > water) setBurst((n) => n + 1);
-    commit({ type: "water", value: clamp(value, 0, 30) });
+  const change = (next: number) => {
+    if (next > value) setBurst((n) => n + 1);
+    set(next);
   };
 
   return (
-    <Card id="water" title={t("title")} note={t("of", { value: shown, target })}>
+    <Card id={card.id} title={card.name} note={note(shown)}>
       <DragArea
         className={styles.object}
         role="slider"
         tabIndex={0}
-        aria-label={t("title")}
+        aria-label={card.name}
         aria-valuemin={0}
         aria-valuemax={target}
         aria-valuenow={shown}
         onKeyDown={(e) => {
-          if (e.key === "ArrowUp") set(water + 1);
-          else if (e.key === "ArrowDown") set(water - 1);
+          if (e.key === "ArrowUp") change(value + 1);
+          else if (e.key === "ArrowDown") change(value - 1);
           else return;
           e.preventDefault();
         }}
         onMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            live.current = clamp(Math.round(((r.bottom - e.clientY) / r.height) * target), 0, target);
-            setPreview(live.current);
-          }}
+          const r = e.currentTarget.getBoundingClientRect();
+          live.current = clamp(Math.round(((r.bottom - e.clientY) / r.height) * target), 0, target);
+          setPreview(live.current);
+        }}
         onEnd={() => {
-            if (live.current !== null && live.current !== water) set(live.current);
-            live.current = null;
-            setPreview(null);
-          }}
+          if (live.current !== null && live.current !== value) change(live.current);
+          live.current = null;
+          setPreview(null);
+        }}
       >
         <Object3D kind="glass" value={shown / target} />
         {burst > 0 && (
@@ -162,14 +184,13 @@ export function WaterCard({ water, commit }: { water: number; commit: Commit }) 
         )}
       </DragArea>
       <div className={styles.steps}>
-        <button type="button" aria-label={t("less")} onClick={() => set(water - 1)}>−</button>
-        <button type="button" onClick={() => set(water + 1)}>{t("more")}</button>
+        <button type="button" aria-label={t("card.less")} onClick={() => change(value - 1)}>−</button>
+        <button type="button" aria-label={`${t("card.more")} — ${card.name}`} onClick={() => change(value + 1)}>+1</button>
       </div>
     </Card>
   );
 }
 
-const SLEEP_MAX = 600; // l'anneau couvre 10 h sur 270°
 const arc = (ratio: number) => {
   const a = ((-135 + 270 * ratio) * Math.PI) / 180;
   return [60 + 52 * Math.sin(a), 60 - 52 * Math.cos(a)] as const;
@@ -179,47 +200,50 @@ const arcPath = (ratio: number) => {
   const [x1, y1] = arc(ratio);
   return `M ${x0} ${y0} A 52 52 0 ${270 * ratio > 180 ? 1 : 0} 1 ${x1} ${y1}`;
 };
+const hours = (minutes: number) => `${Math.floor(minutes / 60)}:${String(Math.round(minutes % 60)).padStart(2, "0")}`;
 
-export function SleepCard({ minutes, commit }: { minutes: number; commit: Commit }) {
-  const t = useTranslations("Planner.sleep");
-  const target = PLANNER_TARGETS.sleepMinutes;
+function MoonCard(props: LookProps) {
+  const { card } = props;
+  const { t, set } = useLook(props);
+  const { value, target } = card;
+  // L'anneau couvre au moins 10 h sur 270°, plus si l'objectif le dépasse.
+  const max = Math.max(600, Math.ceil((target * 1.25) / 60) * 60);
   const [preview, setPreview] = useState<number | null>(null);
   const live = useRef<number | null>(null);
-  const shown = preview ?? minutes;
-  const ratio = clamp(shown / SLEEP_MAX, 0, 1);
+  const shown = preview ?? value;
+  const ratio = clamp(shown / max, 0, 1);
   const [hx, hy] = arc(ratio);
-  const clock = `${Math.floor(shown / 60)}:${String(shown % 60).padStart(2, "0")}`;
-  const set = (value: number) => commit({ type: "sleepMinutes", value: clamp(value, 0, 960) });
+  const change = (next: number) => set(Math.min(next, 1440));
 
   return (
-    <Card id="sleep" title={t("title")} note={t("goal", { hours: target / 60 })}>
+    <Card id={card.id} title={card.name} note={t("sleep.goal", { hours: Math.round((target / 60) * 10) / 10 })}>
       <DragArea
         className={`${styles.object} ${styles.dial}`}
         dir="ltr"
         role="slider"
         tabIndex={0}
-        aria-label={t("title")}
+        aria-label={card.name}
         aria-valuemin={0}
-        aria-valuemax={SLEEP_MAX}
+        aria-valuemax={max}
         aria-valuenow={shown}
-        aria-valuetext={clock}
+        aria-valuetext={hours(shown)}
         onKeyDown={(e) => {
-          if (e.key === "ArrowUp" || e.key === "ArrowRight") set(minutes + 15);
-          else if (e.key === "ArrowDown" || e.key === "ArrowLeft") set(minutes - 15);
+          if (e.key === "ArrowUp" || e.key === "ArrowRight") change(value + 15);
+          else if (e.key === "ArrowDown" || e.key === "ArrowLeft") change(value - 15);
           else return;
           e.preventDefault();
         }}
         onMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            const angle = (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180) / Math.PI;
-            live.current = Math.round((clamp((angle + 135) / 270, 0, 1) * SLEEP_MAX) / 15) * 15;
-            setPreview(live.current);
-          }}
+          const r = e.currentTarget.getBoundingClientRect();
+          const angle = (Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180) / Math.PI;
+          live.current = Math.round((clamp((angle + 135) / 270, 0, 1) * max) / 15) * 15;
+          setPreview(live.current);
+        }}
         onEnd={() => {
-            if (live.current !== null && live.current !== minutes) set(live.current);
-            live.current = null;
-            setPreview(null);
-          }}
+          if (live.current !== null && live.current !== value) change(live.current);
+          live.current = null;
+          setPreview(null);
+        }}
       >
         <div className={styles.moon}>
           <Object3D kind="moon" value={shown / target} />
@@ -230,73 +254,75 @@ export function SleepCard({ minutes, commit }: { minutes: number; commit: Commit
           <circle cx={hx} cy={hy} r="7" className={styles.handle} />
         </svg>
       </DragArea>
-      <p className={styles.big}>{clock}</p>
-      <p className={styles.muted}>{shown >= target ? t("good") : t("hint")}</p>
+      <p className={styles.big}>{hours(shown)}</p>
+      <p className={styles.muted}>{shown >= target ? t("sleep.good") : t("sleep.hint")}</p>
     </Card>
   );
 }
 
-export function MoveCard({ minutes, commit }: { minutes: number; commit: Commit }) {
-  const t = useTranslations("Planner.move");
-  const target = PLANNER_TARGETS.moveMinutes;
+function WeightCard(props: LookProps) {
+  const { card } = props;
+  const { t, set, note } = useLook(props);
+  const { value } = card;
+  const step = card.unit === "MINUTES" ? 10 : habitUnitConfig(card.unit).step;
   const [lift, setLift] = useState(0);
   const origin = useRef<number | null>(null);
   const reached = useRef(false);
-  const set = (value: number) => commit({ type: "moveMinutes", value: clamp(value, 0, 600) });
 
   return (
-    <Card id="move" title={t("title")} note={t("of", { value: minutes, target })}>
-      <p className={styles.line}>{t("lift")}</p>
+    <Card id={card.id} title={card.name} note={note(value)}>
+      <p className={styles.line}>{t("move.lift")}</p>
       <DragArea
         className={`${styles.object} ${styles.draggable}`}
         aria-hidden
         style={{ transform: `translateY(${-lift}px)` }}
         onMove={(e) => {
-            origin.current ??= e.clientY;
-            const next = clamp(origin.current - e.clientY, 0, 48);
-            if (next >= 40) reached.current = true;
-            setLift(next);
-          }}
+          origin.current ??= e.clientY;
+          const next = clamp(origin.current - e.clientY, 0, 48);
+          if (next >= 40) reached.current = true;
+          setLift(next);
+        }}
         onEnd={() => {
-            if (reached.current) set(minutes + 10);
-            reached.current = false;
-            origin.current = null;
-            setLift(0);
-          }}
+          if (reached.current) set(value + step);
+          reached.current = false;
+          origin.current = null;
+          setLift(0);
+        }}
       >
-        <Object3D kind="kettlebell" value={0} label={String(minutes)} />
+        <Object3D kind="kettlebell" value={0} label={String(value)} />
       </DragArea>
       <div className={styles.steps}>
-        <button type="button" aria-label={t("less")} onClick={() => set(minutes - 10)}>−</button>
-        <button type="button" onClick={() => set(minutes + 10)}>{t("more")}</button>
+        <button type="button" aria-label={t("card.less")} onClick={() => set(value - step)}>−</button>
+        <button type="button" aria-label={`${t("card.more")} — ${card.name}`} onClick={() => set(value + step)}>+{step}</button>
       </div>
     </Card>
   );
 }
 
 /* La fin du tour vit dans localStorage : un rechargement ne perd pas le minuteur. */
-const FOCUS_KEY = "planner.focusEnd";
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => {
   listeners.add(fn);
   return () => listeners.delete(fn);
 };
-function storeEnd(end: number) {
-  if (end) localStorage.setItem(FOCUS_KEY, String(end));
-  else localStorage.removeItem(FOCUS_KEY);
+function storeEnd(key: string, end: number) {
+  if (end) localStorage.setItem(key, String(end));
+  else localStorage.removeItem(key);
   listeners.forEach((fn) => fn());
 }
 
-export function FocusCard({ rounds, commit, muted }: { rounds: number; commit: Commit; muted: boolean }) {
-  const t = useTranslations("Planner.focus");
+function ButtonCard(props: LookProps) {
+  const { card, commit, muted } = props;
+  const { t, note } = useLook(props);
+  const focusKey = `planner.focusEnd.${card.id}`;
   const [preset, setPreset] = useState<number>(25);
-  const end = useSyncExternalStore(subscribe, () => Number(localStorage.getItem(FOCUS_KEY)) || 0, () => 0);
+  const end = useSyncExternalStore(subscribe, () => Number(localStorage.getItem(focusKey)) || 0, () => 0);
   const [now, setNow] = useState(0);
   const left = end && now ? Math.max(0, Math.ceil((end - now) / 1000)) : 0;
 
-  const done = useRef(commit);
+  const done = useRef(() => {});
   useEffect(() => {
-    done.current = commit;
+    done.current = () => commit({ type: "habit", id: card.id, value: card.value + 1 });
   });
   useEffect(() => {
     if (!end) return;
@@ -305,36 +331,35 @@ export function FocusCard({ rounds, commit, muted }: { rounds: number; commit: C
       setNow(at);
       if (at < end) return;
       clearInterval(id);
-      storeEnd(0);
+      storeEnd(focusKey, 0);
       // Un minuteur oublié depuis des heures ne doit pas créditer aujourd'hui.
       if (at - end < 6 * 3_600_000) {
-        done.current({ type: "focus" });
+        done.current();
         play("win", muted);
       }
     };
     const id = setInterval(tick, 500);
     tick();
     return () => clearInterval(id);
-  }, [end, muted]);
+  }, [end, muted, focusKey]);
 
-  const target = PLANNER_TARGETS.focusRounds;
   return (
-    <Card id="focus" title={t("title")} note={t("of", { value: rounds, target })}>
+    <Card id={card.id} title={card.name} note={note(card.value)}>
       <button
         type="button"
         className={`${styles.object} ${styles.press}`}
-        aria-label={t("start", { minutes: preset })}
+        aria-label={t("focus.start", { minutes: preset })}
         onClick={() => {
           play("tick", muted);
           setNow(Date.now());
-          storeEnd(Date.now() + preset * 60_000);
+          storeEnd(focusKey, Date.now() + preset * 60_000);
         }}
       >
         <Object3D kind="button" value={end ? 1 : 0} />
       </button>
       <div className={styles.dashes} aria-hidden>
-        {Array.from({ length: target }, (_, i) => (
-          <i key={i} data-on={i < rounds} />
+        {Array.from({ length: Math.min(card.target, 12) }, (_, i) => (
+          <i key={i} data-on={i < card.value} />
         ))}
       </div>
       <div className={styles.presets} dir="ltr">
@@ -345,13 +370,13 @@ export function FocusCard({ rounds, commit, muted }: { rounds: number; commit: C
         ))}
       </div>
       {end > 0 && (
-        <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={t("title")} onKeyDown={(e) => e.key === "Escape" && storeEnd(0)}>
+        <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={card.name} onKeyDown={(e) => e.key === "Escape" && storeEnd(focusKey, 0)}>
           <p dir="ltr">
             {String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}
           </p>
-          <span>{t("running")}</span>
-          <button type="button" autoFocus onClick={() => storeEnd(0)}>
-            {t("stop")}
+          <span>{t("focus.running")}</span>
+          <button type="button" autoFocus onClick={() => storeEnd(focusKey, 0)}>
+            {t("focus.stop")}
           </button>
         </div>
       )}

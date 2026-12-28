@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/user";
-import { canAddHabit, maxHabits } from "@/lib/quotas";
+import { fitsQuota, maxHabits } from "@/lib/quotas";
+import { CARD_CONFIG, CARD_LOOKS, type CardLook } from "@/lib/config";
 import { normalizeScheduleDays } from "@/lib/dates";
 
 const NameSchema = z.string().trim().min(1).max(40);
@@ -30,16 +31,21 @@ const CreateHabitSchema = z.object({
   targetValue: z.number().positive().max(1_000_000).nullable().optional(),
   unitLabel: UnitLabelSchema,
   scheduleDays: ScheduleDaysSchema,
+  card: z.enum(CARD_LOOKS).nullable().optional(),
 });
+
+/** Un visuel n'accepte que les unités qu'il sait afficher. */
+const cardFits = (card: CardLook, unit: string) => (CARD_CONFIG[card].units as readonly string[]).includes(unit);
 
 export async function createHabit(input: unknown): Promise<{ ok: boolean; error?: string }> {
   const data = CreateHabitSchema.parse(input);
   const user = await getCurrentUser();
 
-  const activeCount = await prisma.habit.count({
-    where: { userId: user.id, archivedAt: null },
-  });
-  if (!canAddHabit(user.plan, activeCount)) {
+  const card = data.type === "BUILD" ? data.card ?? null : null;
+  if (card && !cardFits(card, data.unit)) return { ok: false, error: "BAD_UNIT" };
+
+  const active = await prisma.habit.findMany({ where: { userId: user.id, archivedAt: null }, select: { card: true } });
+  if (!fitsQuota(user.plan, active, card)) {
     return { ok: false, error: `Limite du plan ${user.plan} atteinte (${maxHabits(user.plan)} habitudes)` };
   }
 
@@ -59,7 +65,8 @@ export async function createHabit(input: unknown): Promise<{ ok: boolean; error?
       // QUIT démarre son compteur d'abstinence dès la création.
       quitStartedAt: data.type === "QUIT" ? new Date() : null,
       unit: data.unit,
-      targetValue: data.unit === "TIMES" ? null : data.targetValue ?? null,
+      card,
+      targetValue: data.unit === "TIMES" ? null : data.targetValue ?? (card ? CARD_CONFIG[card].target : null),
       unitLabel: data.unit === "COUNT" ? data.unitLabel || null : null,
       // QUIT = chronomètre, pas de jours prévus.
       scheduleDays: data.type === "QUIT" ? [] : normalizeScheduleDays(data.scheduleDays),
@@ -82,6 +89,7 @@ const UpdateHabitSchema = z.object({
   unitLabel: UnitLabelSchema,
   scheduleDays: ScheduleDaysSchema,
   reminderTime: ReminderTimeSchema,
+  card: z.enum(CARD_LOOKS).nullable().optional(),
 });
 
 export async function updateHabit(input: unknown): Promise<{ ok: boolean; error?: string }> {
@@ -90,9 +98,16 @@ export async function updateHabit(input: unknown): Promise<{ ok: boolean; error?
 
   const habit = await prisma.habit.findFirst({
     where: { id: habitId, userId: user.id },
-    select: { id: true },
+    select: { id: true, unit: true, type: true, card: true },
   });
   if (!habit) throw new Error("NOT_FOUND");
+
+  if (data.card && (habit.type !== "BUILD" || !cardFits(data.card, habit.unit))) return { ok: false, error: "BAD_UNIT" };
+  // Retirer le visuel rend l'habitude au quota.
+  if (data.card === null && habit.card) {
+    const others = await prisma.habit.findMany({ where: { userId: user.id, archivedAt: null, id: { not: habitId } }, select: { card: true } });
+    if (!fitsQuota(user.plan, others, null)) return { ok: false, error: "QUOTA" };
+  }
 
   // Tags = organisation, réservée à Pro (voir PRO-PLAN.md).
   if (data.tags !== undefined && user.plan !== "PRO") {
@@ -110,6 +125,7 @@ export async function updateHabit(input: unknown): Promise<{ ok: boolean; error?
       ...(data.unitLabel !== undefined && { unitLabel: data.unitLabel || null }),
       ...(data.scheduleDays !== undefined && { scheduleDays: normalizeScheduleDays(data.scheduleDays) }),
       ...(data.reminderTime !== undefined && { reminderTime: data.reminderTime }),
+      ...(data.card !== undefined && { card: data.card }),
     },
   });
 

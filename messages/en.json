@@ -267,10 +267,26 @@
         "CALORIES": "Calories"
       },
       "targetPlaceholder": "Target/day ({suffix})",
-      "unitLabelPlaceholder": "unit label…"
+      "unitLabelPlaceholder": "unit label…",
+      "look": "Planner look",
+      "noLook": "No look",
+      "looks": {
+        "GLASS": "Glass",
+        "MOON": "Moon",
+        "KETTLEBELL": "Weight",
+        "BUTTON": "Button"
+      }
     },
-    "dayStart": { "label": "Day starts at", "hint": "Check-ins before this hour still count for the previous day." },
-    "schedule": {"label": "Days", "everyDay": "Every day", "someDays": "{count, plural, one {# day a week} other {# days a week}} — other days never break your streak", "restDay": "Rest day"},
+    "dayStart": {
+      "label": "Day starts at",
+      "hint": "Check-ins before this hour still count for the previous day."
+    },
+    "schedule": {
+      "label": "Days",
+      "everyDay": "Every day",
+      "someDays": "{count, plural, one {# day a week} other {# days a week}} — other days never break your streak",
+      "restDay": "Rest day"
+    },
     "habitMenu": {
       "editAria": "Edit {name}",
       "name": "Name",
@@ -299,7 +315,15 @@
       "pause": "Pause",
       "pausedUntil": "Paused until {date} — streak won't break.",
       "save": "Save",
-      "archive": "Archive"
+      "archive": "Archive",
+      "look": "Planner look",
+      "noLook": "No look",
+      "looks": {
+        "GLASS": "Glass",
+        "MOON": "Moon",
+        "KETTLEBELL": "Weight",
+        "BUTTON": "Button"
+      }
     },
     "valueCell": {
       "target": "Target: {target}{suffix}",
@@ -688,6 +712,30 @@
         "love": "Love",
         "fun": "Fun"
       }
+    },
+    "card": {
+      "of": "{value} of {target} {unit}",
+      "more": "Add",
+      "less": "Remove",
+      "add": "New card",
+      "name": "Name",
+      "target": "Daily target",
+      "unitLabel": "Unit (glasses, pages…)",
+      "unit": "Unit",
+      "look": "Look",
+      "create": "Create",
+      "cancel": "Cancel",
+      "error": "Could not create the card"
+    },
+    "units": {
+      "glasses": "glasses",
+      "rounds": "rounds"
+    },
+    "looks": {
+      "GLASS": "Glass",
+      "MOON": "Moon",
+      "KETTLEBELL": "Weight",
+      "BUTTON": "Button"
     }
   }
 }

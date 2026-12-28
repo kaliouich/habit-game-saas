@@ -1,7 +1,7 @@
 import { prisma } from "./prisma";
 import { expandDateRange, isDueOn, nextDay, prevDay, todayInTz, weekStartOf, type ISODate } from "./dates";
 import { computeDayScore, deriveLoggedDates, habitsForDay, type HabitUnit, type PlannerHabit } from "./stats";
-import { WHEEL_AREAS } from "./config";
+import { WHEEL_AREAS, type CardLook } from "./config";
 import { canViewMonth } from "./quotas";
 import type { ReminderHabit } from "./reminders";
 
@@ -22,12 +22,20 @@ export interface PlannerHabitRow {
   done: boolean;
 }
 
+export interface PlannerCardRow {
+  id: string;
+  name: string;
+  look: CardLook;
+  unit: HabitUnit;
+  unitLabel: string | null;
+  value: number;
+  target: number;
+}
+
 export interface PlannerData {
   today: ISODate;
-  water: number;
-  sleepMinutes: number;
-  moveMinutes: number;
-  focusRounds: number;
+  /** Cartes prévues aujourd'hui. */
+  cards: PlannerCardRow[];
   hardDay: boolean;
   summit: { label: string; steps: number; doneToday: boolean } | null;
   /** Notes de la semaine en cours (zéros tant que rien n'est saisi). */
@@ -88,6 +96,9 @@ export async function getPlannerData(user: {
     archivedDay: h.archivedAt ? day(h.archivedAt) : null,
     scheduleDays: h.scheduleDays,
     loggedDates: deriveLoggedDates(h.logs, h.targetValue),
+    card: h.card,
+    target: h.targetValue ?? 1,
+    values: new Map(h.logs.map((l) => [l.date, l.value])),
     pausedDates: new Set([...h.pauses.flatMap((p) => expandDateRange(p.from, p.to)), ...shielded]),
   })) satisfies (PlannerHabit & { row: unknown })[];
 
@@ -103,10 +114,6 @@ export async function getPlannerData(user: {
     const log = logByDay.get(date);
     return computeDayScore({
       tasksDone: doneByDay.get(date) ?? 0,
-      focusRounds: log?.focusRounds ?? 0,
-      sleepMinutes: log?.sleepMinutes ?? 0,
-      water: log?.water ?? 0,
-      moveMinutes: log?.moveMinutes ?? 0,
       hardDay: log?.hardDay,
       ...habitsForDay(habits, date),
     });
@@ -129,12 +136,15 @@ export async function getPlannerData(user: {
   const log = logByDay.get(today);
   const weekStart = weekStartOf(today, user.weekStartsOn === 0 ? 0 : 1);
   const active = habits.filter((h) => !h.row.archivedAt);
+  const dueToday = active.filter((h) => isDueOn(h.scheduleDays, today) && !h.pausedDates.has(today));
+  const regular = active.filter((h) => !h.card);
   return {
     today,
-    water: log?.water ?? 0,
-    sleepMinutes: log?.sleepMinutes ?? 0,
-    moveMinutes: log?.moveMinutes ?? 0,
-    focusRounds: log?.focusRounds ?? 0,
+    cards: dueToday.flatMap((h) =>
+      h.card
+        ? [{ id: h.row.id, name: h.row.name, look: h.card, unit: h.row.unit, unitLabel: h.row.unitLabel, value: h.values.get(today) ?? 0, target: h.target }]
+        : [],
+    ),
     hardDay: log?.hardDay ?? false,
     summit: summit && { label: summit.label, steps: summit.days.length, doneToday: summit.days.includes(today) },
     wheel: wheels.find((w) => w.weekStart === weekStart)?.scores ?? WHEEL_AREAS.map(() => 0),
@@ -143,8 +153,8 @@ export async function getPlannerData(user: {
       .map(({ weekStart, scores }) => ({ weekStart, scores })),
     tasksDoneToday: doneByDay.get(today) ?? 0,
     tasks: plannerTasks,
-    habits: active
-      .filter((h) => isDueOn(h.scheduleDays, today) && !h.pausedDates.has(today))
+    habits: dueToday
+      .filter((h) => !h.card)
       .map((h) => ({
         id: h.row.id,
         name: h.row.name,
@@ -154,7 +164,7 @@ export async function getPlannerData(user: {
         target: h.row.targetValue ?? 1,
         done: h.loggedDates.has(today),
       })),
-    hasHabits: active.length > 0,
+    hasHabits: regular.length > 0,
     reminders: active.map(({ row }) => ({
       id: row.id,
       name: row.name,

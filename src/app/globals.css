@@ -5226,3 +5226,8 @@ body { background: var(--sky) no-repeat, var(--bg); min-height: 100vh; }
 }
 /* Le texte SVG du rapport héritait des tailles des graphiques HTML : axe illisible. */
 .trendchart .chart__tick, .trendchart .chart__label { font-size: 7px; transform: none; fill: var(--muted); }
+
+/* Formulaire d'ajout de la grille : le nom garde sa propre ligne. */
+.addhabit { grid-template-columns: 34px 1fr 26px; }
+.addhabit .addhabit__name { order: -1; grid-column: 1 / -1; }
+.addhabit__extra { flex-wrap: wrap; }

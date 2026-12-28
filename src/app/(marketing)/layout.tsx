@@ -10,6 +10,9 @@ export default async function MarketingLayout({ children }: { children: React.Re
 
   return (
     <div className="marketing">
+      <a href="#contenu" className="skiplink">
+        {t("skip")}
+      </a>
       <header className="marketingheader">
         <Link href="/" className="marketingheader__logo">
           <img src="/icon-512.png" alt="" width={32} height={32} className="marketingheader__mark" />
@@ -31,7 +34,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
         </nav>
       </header>
 
-      <main>{children}</main>
+      <main id="contenu">{children}</main>
 
       <footer className="marketingfooter">
         <span>

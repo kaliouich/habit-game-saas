@@ -75,12 +75,12 @@ export function JournalEntryCard({ id, date, timeLabel, title, content, markdown
             });
           }}
         >
-          <input name="title" defaultValue={title ?? ""} maxLength={80} placeholder={t("titlePlaceholder")} />
-          <textarea name="markdown" defaultValue={markdown} rows={4} maxLength={4000} required />
+          <input name="title" aria-label={t("titlePlaceholder")} defaultValue={title ?? ""} maxLength={80} placeholder={t("titlePlaceholder")} />
+          <textarea name="markdown" aria-label={t("edit")} defaultValue={markdown} rows={4} maxLength={4000} required />
           <button type="submit" disabled={isPending}>
             {t("save")}
           </button>
-          {error && <p className="journalentry__error">{error}</p>}
+          {error && <p className="journalentry__error" role="alert">{error}</p>}
         </form>
       ) : (
         <JournalEntryView blocks={content} />

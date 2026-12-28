@@ -24,7 +24,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
           alignItems: "center",
           justifyContent: "center",
           fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
-          background: "#f6f6f4",
+          background: "#fff1ee",
           color: "#111",
           padding: "20px",
         }}
@@ -42,8 +42,8 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
             style={{
               marginTop: "16px",
               padding: "10px 18px",
-              borderRadius: "8px",
-              background: "#111",
+              borderRadius: "99px",
+              background: "#e4002b",
               color: "#fff",
               border: "none",
               cursor: "pointer",

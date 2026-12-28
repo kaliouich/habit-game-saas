@@ -6,13 +6,12 @@
   },
   "Marketing": {
     "hero": {
-      "eyebrow": "✦ Turn showing up into a game you're winning",
-      "title": "Your habits, tracked like a <em>game you actually want to play</em>.",
-      "subtitle": "{appName} is a habit tracker built around one board: every habit, every day of the month, filling in as you go. Streaks, XP, levels and badges — no guilt notifications, just the record.",
-      "ctaPrimary": "Start free — no card required",
+      "title": "Your day, <em>scored out of 100</em>.",
+      "subtitle": "{appName} puts your 3 tasks, water, sleep, movement, focus and habits on one screen. Every action lifts the sun.",
+      "ctaPrimary": "Start for free",
       "ctaSecondary": "See pricing",
       "getItOn": "GET IT ON",
-      "note1": "3 habits free, forever",
+      "note1": "5 free habits, forever",
       "note2": "14-day Pro trial",
       "note3": "Export your data anytime",
       "preview": {
@@ -28,29 +27,62 @@
         "habit2": "Gym",
         "habit3": "Reading",
         "habit4": "Deep work · 2h"
-      }
+      },
+      "shotAlt": "The Habitcade day screen: the score above a mountain and the cards for today"
     },
     "features": {
-      "title": "Everything a spreadsheet had. Plus everything it couldn't.",
-      "board": { "title": "The month board", "text": "One row per habit, one column per day. The whole month on one screen — no other tracker shows you this." },
-      "streaks": { "title": "Streaks & records", "text": "Consecutive-day streaks per habit, plus your all-time record. The thing a paper checklist never totaled for you." },
-      "badges": { "title": "Badges & levels", "text": "XP for every tick, levels as you go, badges for perfect weeks and long streaks. Free gets 3 starter badges — Pro unlocks the rest." },
-      "skins": { "title": "Board skins", "text": "8 cosmetic color themes for your board. 2 free, 6 with Pro — zero effect on your data, just your taste." },
-      "mood": { "title": "Mood tracking", "text": "Log how you felt each day and watch it line up against your consistency." },
-      "pause": { "title": "Pause mode", "text": "Going on vacation? Pause a habit and the days in between won't break your streak (Pro)." }
+      "title": "What Habitcade does",
+      "board": {
+        "title": "The month board",
+        "text": "One row per habit, one column per day. The whole month fits on one screen."
+      },
+      "streaks": {
+        "title": "Streaks & records",
+        "text": "Consecutive-day streaks per habit, plus your all-time record. The thing a paper checklist never totaled for you."
+      },
+      "badges": {
+        "title": "Badges & levels",
+        "text": "XP for every tick, levels as you go, badges for perfect weeks and long streaks. Free gets 3 starter badges — Pro unlocks the rest."
+      },
+      "skins": {
+        "title": "Board skins",
+        "text": "6 colour themes for your board: 1 free, 5 with Pro. No effect on your data."
+      },
+      "mood": {
+        "title": "Mood tracking",
+        "text": "Log how you felt each day and watch it line up against your consistency."
+      },
+      "pause": {
+        "title": "Pause mode",
+        "text": "Going on vacation? Pause a habit and the days in between won't break your streak (Pro)."
+      },
+      "score": {
+        "title": "A score every day",
+        "text": "Tasks, water, sleep, movement, focus and habits all count toward a score out of 100 you can compare with yesterday."
+      }
     },
     "howItWorks": {
       "title": "How it works",
-      "step1": { "title": "Add your habits", "text": "Wake up early, gym, reading — anything you want to build or quit." },
-      "step2": { "title": "Check the box, daily", "text": "One click. Optimistic, instant, no page reload. XP and streak update live." },
-      "step3": { "title": "Level up", "text": "Badges, board skins and a ranked list keep you honest and coming back." }
+      "step1": {
+        "title": "Add your habits",
+        "text": "Wake up early, gym, reading — anything you want to build or quit."
+      },
+      "step2": {
+        "title": "Check the box, daily",
+        "text": "One click. Optimistic, instant, no page reload. XP and streak update live."
+      },
+      "step3": {
+        "title": "Level up",
+        "text": "Badges, levels and themes keep you coming back."
+      }
     },
     "cta": {
-      "title": "Day one is the only level that's hard.",
+      "title": "Start with 5 free habits",
       "button": "Get started free"
     }
   },
   "MarketingNav": {
+    "skip": "Skip to content",
     "features": "Features",
     "pricing": "Pricing",
     "dashboard": "Dashboard",

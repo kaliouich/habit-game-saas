@@ -19,17 +19,14 @@ export const PLAN_LIMITS = {
  */
 export const BOARD_SKINS = [
   // ── Gratuit : imposé à tout le monde sur le plan Free ──
-  { key: "midnight", label: "Midnight", check: "#4a9edb", accent: "#7c6cf0", tier: "free" },
+  { key: "midnight", label: "Summit", check: "#e4002b", accent: "#0d0d0d", tier: "free" },
 
   // ── Pro ──
-  { key: "aurora", label: "Aurora", check: "#21c5a8", accent: "#4a9edb", tier: "pro" },
-  { key: "ember", label: "Ember", check: "#f5b93d", accent: "#e5544b", tier: "pro" },
-  { key: "orchid", label: "Orchid", check: "#b47ce8", accent: "#e85ca0", tier: "pro" },
-  { key: "lime", label: "Lime", check: "#6bcb4b", accent: "#21c5a8", tier: "pro" },
-  // "Crimson & gold" — accent volontairement distinct de l'ambre d'Ember
-  // (#f5b93d) : même paire de couleurs juste inversée, ça n'aurait pas fait
-  // deux thèmes, juste un swap déguisé en choix.
-  { key: "crimson", label: "Crimson", check: "#e5544b", accent: "#d4a017", tier: "pro" },
+  { key: "aurora", label: "Aurora", check: "#007a66", accent: "#1b62a8", tier: "pro" },
+  { key: "ember", label: "Ember", check: "#a14f00", accent: "#c4001f", tier: "pro" },
+  { key: "orchid", label: "Orchid", check: "#7c3aad", accent: "#b4246e", tier: "pro" },
+  { key: "lime", label: "Lime", check: "#2c741c", accent: "#007a66", tier: "pro" },
+  { key: "crimson", label: "Cobalt", check: "#1d3a8a", accent: "#c4001f", tier: "pro" },
 ] as const;
 
 export type BoardSkinKey = (typeof BOARD_SKINS)[number]["key"];

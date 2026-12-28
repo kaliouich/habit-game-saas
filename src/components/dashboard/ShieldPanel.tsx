@@ -76,7 +76,7 @@ export function ShieldPanel({ plan, shieldsUsed, missedDates }: ShieldPanelProps
         <p className="shieldpanel__hint">{t("noGaps")}</p>
       )}
 
-      {error && <p className="shieldpanel__error">{error}</p>}
+      {error && <p className="shieldpanel__error" role="alert">{error}</p>}
       {plan === "FREE" && <p className="shieldpanel__upsell">{t("proUpsell", { count: SHIELDS_PER_MONTH.PRO })}</p>}
     </div>
   );

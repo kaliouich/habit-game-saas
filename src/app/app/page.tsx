@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { Rubik } from "next/font/google";
 import { getLocale } from "next-intl/server";
 import { getCurrentUser } from "@/lib/user";
 import { getDashboardData, getTasksForDashboard } from "@/lib/data";
@@ -15,9 +14,6 @@ import { getPlannerData } from "@/lib/plannerData";
 
 export const dynamic = "force-dynamic";
 
-// Latin + arabe pour le planner.
-const rubik = Rubik({ variable: "--font-planner", subsets: ["latin", "arabic"], display: "swap" });
-
 export default async function DashboardPage({
   searchParams,
 }: {
@@ -30,12 +26,12 @@ export default async function DashboardPage({
   if (!rawMonth && view !== "grid") {
     const data = await getPlannerData(user);
     return (
-      <div className={rubik.variable}>
+      <>
         <HabitReminderSync habits={data.reminders} />
         {!data.hasHabits && <OnboardingBanner />}
         <Planner data={data} />
         <AdBanner showAds={user.plan === "FREE"} slot="0000000000" />
-      </div>
+      </>
     );
   }
   const current = currentMonth(user.timezone, user.dayStartHour);

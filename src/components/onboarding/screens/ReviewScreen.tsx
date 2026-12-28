@@ -56,6 +56,7 @@ export function ReviewScreen({ drafts, fromAi, milestone, isCreating, onBack, on
             <div className="onboardreview__info">
               <input
                 className="onboardreview__name"
+                  aria-label={t("title")}
                 value={draft.name}
                 onChange={(e) => rename(i, e.target.value)}
                 maxLength={40}
@@ -69,7 +70,7 @@ export function ReviewScreen({ drafts, fromAi, milestone, isCreating, onBack, on
         ))}
       </div>
 
-      {error && <p className="onboardprompt__error">{error}</p>}
+      {error && <p className="onboardprompt__error" role="alert">{error}</p>}
 
       <div className="onboardreview__actions">
         <button type="button" className="btn btn--secondary" onClick={onBack} disabled={isCreating}>

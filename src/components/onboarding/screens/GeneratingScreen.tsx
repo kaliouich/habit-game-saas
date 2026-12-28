@@ -28,7 +28,7 @@ export function GeneratingScreen({ status, errorMessage, onRetry, onBack }: Gene
   return (
     <div className="onboardscreen">
       <h1 className="onboardscreen__title">{t("errorTitle")}</h1>
-      <p className="onboardprompt__error">{errorMessage}</p>
+      <p className="onboardprompt__error" role="alert">{errorMessage}</p>
       <button type="button" className="btn btn--primary" onClick={onRetry}>
         {t("retry")}
       </button>

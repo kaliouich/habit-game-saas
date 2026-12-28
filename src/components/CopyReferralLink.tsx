@@ -9,7 +9,7 @@ export function CopyReferralLink({ link }: { link: string }) {
 
   return (
     <div className="referral__linkrow">
-      <input readOnly value={link} className="referral__input" onFocus={(e) => e.target.select()} />
+      <input readOnly aria-label={t("copy")} value={link} className="referral__input" onFocus={(e) => e.target.select()} />
       <button
         type="button"
         className="btn btn--secondary btn--nav"
@@ -19,7 +19,7 @@ export function CopyReferralLink({ link }: { link: string }) {
           setTimeout(() => setCopied(false), 2000);
         }}
       >
-        {copied ? t("copied") : t("copy")}
+        <span aria-live="polite">{copied ? t("copied") : t("copy")}</span>
       </button>
     </div>
   );

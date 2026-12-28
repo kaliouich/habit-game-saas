@@ -71,10 +71,11 @@ export async function TodayPanel({ habits, today, todayMood, todayMotivation }: 
                 )}
               </span>
               {!h.unit || h.unit === "TIMES" ? (
-                <DayCheckbox habitId={h.id} date={today} checked={h.loggedDates.has(today)} disabled={false} />
+                <DayCheckbox habitId={h.id} name={h.name} date={today} checked={h.loggedDates.has(today)} disabled={false} />
               ) : (
                 <DayValueCell
                   habitId={h.id}
+                  name={h.name}
                   date={today}
                   value={value}
                   target={target}

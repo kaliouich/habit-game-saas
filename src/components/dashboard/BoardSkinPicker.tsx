@@ -38,6 +38,7 @@ export function BoardSkinPicker({ current, plan }: BoardSkinPickerProps) {
                 locked ? " skinpicker__swatch--locked" : ""
               }`}
               style={{ background: skin.check }}
+              aria-pressed={current === skin.key}
               title={locked ? t("proSuffix", { label: skin.label }) : skin.label}
               aria-label={locked ? t("requiresPro", { label: skin.label }) : t("useSkin", { label: skin.label })}
               onClick={() => {

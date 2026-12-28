@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/user";
 import { prisma } from "@/lib/prisma";
 import { createCheckoutSession, createPortalSession, createDonationCheckoutSession } from "@/lib/actions/billing";
@@ -50,7 +50,7 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
         {user.trialEndsAt && (
           <p className="billingcard__row">
             <span>{t("trialEnds")}</span>
-            <strong>{user.trialEndsAt.toLocaleDateString()}</strong>
+            <strong>{user.trialEndsAt.toLocaleDateString(await getLocale(), { timeZone: user.timezone })}</strong>
           </p>
         )}
 

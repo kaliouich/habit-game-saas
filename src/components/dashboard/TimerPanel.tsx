@@ -66,6 +66,7 @@ export function TimerPanel({ habits, today }: TimerPanelProps) {
       <h2 className="panel__title">{t("title")}</h2>
       <div className="timerpanel">
         <select
+          aria-label={t("title")}
           value={habit.id}
           onChange={(e) => {
             setHabitId(e.target.value);

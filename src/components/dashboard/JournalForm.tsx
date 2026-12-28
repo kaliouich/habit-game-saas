@@ -43,8 +43,8 @@ export function JournalForm({ today, habits }: JournalFormProps) {
       }}
     >
       <div className="journalform__row">
-        <input type="date" name="date" defaultValue={today} max={today} required />
-        <select name="habitId" defaultValue="">
+        <input type="date" name="date" aria-label="Date" defaultValue={today} max={today} required />
+        <select name="habitId" aria-label={t("noHabit")} defaultValue="">
           <option value="">{t("noHabit")}</option>
           {habits.map((h) => (
             <option key={h.id} value={h.id}>
@@ -53,9 +53,10 @@ export function JournalForm({ today, habits }: JournalFormProps) {
           ))}
         </select>
       </div>
-      <input name="title" placeholder={t("titlePlaceholder")} maxLength={80} />
+      <input name="title" aria-label={t("titlePlaceholder")} placeholder={t("titlePlaceholder")} maxLength={80} />
       <textarea
         name="markdown"
+        aria-label={t("bodyPlaceholder")}
         placeholder={t("bodyPlaceholder")}
         rows={4}
         maxLength={4000}
@@ -64,7 +65,7 @@ export function JournalForm({ today, habits }: JournalFormProps) {
       <button type="submit" disabled={isPending}>
         {t("add")}
       </button>
-      {error && <p className="journalform__error">{error}</p>}
+      {error && <p className="journalform__error" role="alert">{error}</p>}
     </form>
   );
 }

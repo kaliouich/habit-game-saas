@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Literata } from "next/font/google";
+import { Rubik } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { APP_NAME } from "@/lib/config";
@@ -8,13 +8,10 @@ import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { MobileAuthBridgeListener } from "@/components/MobileAuthBridgeListener";
 import "./globals.css";
 
-// Literata est dessinée pour les liseuses (c'est la police par défaut de Google
-// Play Livres) : c'est le plus proche disponible du Bookerly du Kindle. Sérif
-// partout — un Kindle n'affiche pas de sans-serif pour le texte.
-const literata = Literata({
-  variable: "--font-serif",
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
+// Rubik partout, comme le planner ; le sous-ensemble arabe évite une police de repli.
+const rubik = Rubik({
+  variable: "--font-sans",
+  subsets: ["latin", "arabic"],
   display: "swap",
 });
 
@@ -44,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#111111",
+  themeColor: "#ffb6ad",
   width: "device-width",
   initialScale: 1,
 };
@@ -57,7 +54,7 @@ export default async function RootLayout({
   const locale = await getLocale();
 
   return (
-    <html lang={locale} className={literata.variable}>
+    <html lang={locale} className={rubik.variable}>
       <body>
         <NextIntlClientProvider>
           {children}

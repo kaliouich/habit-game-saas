@@ -25,8 +25,8 @@ export function TaskForm({ today }: { today: string }) {
         });
       }}
     >
-      <input name="title" placeholder={t("addPlaceholder")} maxLength={140} required autoComplete="off" />
-      <input type="date" name="dueDate" defaultValue={today} />
+      <input name="title" aria-label={t("addPlaceholder")} placeholder={t("addPlaceholder")} maxLength={140} required autoComplete="off" />
+      <input type="date" name="dueDate" aria-label="Date" defaultValue={today} />
       <label className="taskform__flag" title={t("priority")}>
         <input type="checkbox" name="priority" /> 🚩
       </label>

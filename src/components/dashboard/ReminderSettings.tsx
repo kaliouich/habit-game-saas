@@ -80,7 +80,7 @@ export function ReminderSettings() {
           </button>
         </p>
       )}
-      {error && <p className="remindersettings__error">{error}</p>}
+      {error && <p className="remindersettings__error" role="alert">{error}</p>}
     </div>
   );
 }

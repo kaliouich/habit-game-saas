@@ -59,14 +59,15 @@ export function AddHabitForm({ canAdd, limit }: { canAdd: boolean; limit: number
         });
       }}
     >
-      <input name="emoji" className="addhabit__emoji" placeholder="✨" maxLength={8} autoComplete="off" />
-      <input name="name" className="addhabit__name" placeholder={t("namePlaceholder")} maxLength={40} required autoComplete="off" />
+      <input name="emoji" className="addhabit__emoji" aria-label="Emoji" placeholder="✨" maxLength={8} autoComplete="off" />
+      <input name="name" className="addhabit__name" aria-label={t("namePlaceholder")} placeholder={t("namePlaceholder")} maxLength={40} required autoComplete="off" />
       <select
         name="type"
         className="addhabit__type"
         value={type}
         onChange={(e) => setType(e.target.value as "BUILD" | "QUIT")}
         title={t("typeTitle")}
+        aria-label={t("typeTitle")}
       >
         <option value="BUILD">{t("build")}</option>
         <option value="QUIT">{t("quit")}</option>
@@ -82,6 +83,7 @@ export function AddHabitForm({ canAdd, limit }: { canAdd: boolean; limit: number
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
             title={t("unitTitle")}
+            aria-label={t("unitTitle")}
           >
             {HABIT_UNITS.map((u) => (
               <option key={u.key} value={u.key}>
@@ -97,17 +99,18 @@ export function AddHabitForm({ canAdd, limit }: { canAdd: boolean; limit: number
                 step="any"
                 min={0}
                 className="addhabit__target"
+                aria-label={t("targetPlaceholder", { suffix: HABIT_UNITS.find((u) => u.key === unit)?.suffix || "…" })}
                 placeholder={t("targetPlaceholder", { suffix: HABIT_UNITS.find((u) => u.key === unit)?.suffix || "…" })}
               />
               {unit === "COUNT" && (
-                <input name="unitLabel" className="addhabit__unitlabel" placeholder={t("unitLabelPlaceholder")} maxLength={20} autoComplete="off" />
+                <input name="unitLabel" className="addhabit__unitlabel" aria-label={t("unitLabelPlaceholder")} placeholder={t("unitLabelPlaceholder")} maxLength={20} autoComplete="off" />
               )}
             </>
           )}
         </div>
       )}
       {type === "BUILD" && <WeekdayPicker value={days} onChange={setDays} disabled={isPending} />}
-      {error && <p className="addhabit__error">{error}</p>}
+      {error && <p className="addhabit__error" role="alert">{error}</p>}
     </form>
   );
 }

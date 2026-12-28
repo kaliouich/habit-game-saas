@@ -153,7 +153,8 @@ export function Planner({ data }: { data: PlannerData }) {
     const key = left[Math.floor(Math.random() * left.length)];
     setToast({ text: t("startWith", { what: t(`${key}.title`, { count: PLANNER_TARGETS.tasks }) }), confetti: false });
     const card = root.current?.querySelector<HTMLElement>(`[data-card="${key}"]`);
-    card?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
     card?.setAttribute("data-picked", "true");
     setTimeout(() => card?.removeAttribute("data-picked"), 2500);
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
 const HABITS = ["Wake up at 05:00", "Gym", "Reading", "Deep work · 2h"];
@@ -26,10 +26,6 @@ export function HeroPreview() {
   );
 
   const [state, setState] = useState(initial);
-  const [revealed, setRevealed] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-
   const totalOn = state.reduce((sum, row) => sum + row.filter(Boolean).length, 0);
   const totalPossible = HABITS.length * TODAY;
   const streak = (() => {
@@ -45,12 +41,6 @@ export function HeroPreview() {
   })();
   const xp = totalOn * 10;
   const level = Math.floor(xp / 500) + 1;
-
-  useEffect(() => {
-    if (revealed) return; // déjà révélé synchro (reduced motion) — pas de setState ici
-    const t = setTimeout(() => setRevealed(true), 80);
-    return () => clearTimeout(t);
-  }, [revealed]);
 
   return (
     <div className="heroboard" aria-hidden="true">
@@ -77,7 +67,7 @@ export function HeroPreview() {
             {row.map((on, d) => (
               <span
                 key={d}
-                data-on={revealed && on ? "1" : "0"}
+                data-on={on ? "1" : "0"}
                 data-today={d === TODAY - 1 ? "1" : "0"}
               />
             ))}

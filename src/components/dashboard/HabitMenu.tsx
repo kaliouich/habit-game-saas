@@ -208,7 +208,7 @@ export function HabitMenu({ habitId, name, emoji, type, goal, tags, plan, today,
                 >
                   {t("saveNote")}
                 </button>
-                {noteError && <p className="habitmenu__error">{noteError}</p>}
+                {noteError && <p className="habitmenu__error" role="alert">{noteError}</p>}
               </div>
             )}
 
@@ -238,7 +238,7 @@ export function HabitMenu({ habitId, name, emoji, type, goal, tags, plan, today,
                   {t("pause")}
                 </button>
                 {pauseOk && <p className="habitmenu__ok">{t("pausedUntil", { date: pauseTo || "—" })}</p>}
-                {pauseError && <p className="habitmenu__error">{pauseError}</p>}
+                {pauseError && <p className="habitmenu__error" role="alert">{pauseError}</p>}
               </div>
             )}
 

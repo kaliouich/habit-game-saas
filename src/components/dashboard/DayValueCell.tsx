@@ -8,6 +8,7 @@ import { habitUnitConfig, type HabitUnitKey } from "@/lib/config";
 
 interface DayValueCellProps {
   habitId: string;
+  name: string;
   date: string;
   value: number;
   target: number;
@@ -26,7 +27,7 @@ interface DayValueCellProps {
  *  surplus d'un clic. La cellule (18px) ne peut pas afficher un nombre
  *  lisible : le remplissage est proportionnel à value/target, la valeur
  *  exacte est dans le `title` (tooltip) et dans l'éditeur. */
-export function DayValueCell({ habitId, date, value, target, unit, disabled }: DayValueCellProps) {
+export function DayValueCell({ habitId, name, date, value, target, unit, disabled }: DayValueCellProps) {
   const t = useTranslations("Dashboard.valueCell");
   const [, startTransition] = useTransition();
   const [optimistic, setOptimistic] = useOptimistic(value);
@@ -51,7 +52,7 @@ export function DayValueCell({ habitId, date, value, target, unit, disabled }: D
 
   const pct = target > 0 ? Math.min(1, optimistic / target) : 0;
   const isComplete = optimistic >= target;
-  const label = `${optimistic}${suffix ? " " + suffix : ""} / ${target}${suffix ? " " + suffix : ""} — ${date}`;
+  const label = `${name} : ${optimistic}${suffix ? " " + suffix : ""} / ${target}${suffix ? " " + suffix : ""} — ${date}`;
 
   function commit(next: number) {
     const clamped = Math.max(0, Math.min(1_000_000, next));
@@ -82,6 +83,12 @@ export function DayValueCell({ habitId, date, value, target, unit, disabled }: D
         title={label}
         className={isComplete ? "cell cell--value cell--checked" : "cell cell--value"}
         onClick={() => commit(isComplete ? 0 : target)}
+        aria-keyshortcuts="ArrowUp"
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowUp") return;
+          e.preventDefault();
+          openEditor();
+        }}
         onDoubleClick={(e) => {
           e.preventDefault();
           openEditor();
@@ -100,6 +107,8 @@ export function DayValueCell({ habitId, date, value, target, unit, disabled }: D
             <div className="valuecell__backdrop" onClick={() => setIsEditing(false)} />
             <form
               className="valuecell__panel"
+              role="dialog"
+              aria-label={label}
               onSubmit={(e) => {
                 e.preventDefault();
                 commit(Number(draft) || 0);
@@ -111,19 +120,20 @@ export function DayValueCell({ habitId, date, value, target, unit, disabled }: D
                 {suffix ? ` · ${suffix}` : ""}
               </p>
               <div className="valuecell__stepper">
-                <button type="button" onClick={() => setDraft(String(Math.max(0, Number(draft) - step)))}>
+                <button type="button" aria-label={`−${step}`} onClick={() => setDraft(String(Math.max(0, Number(draft) - step)))}>
                   −
                 </button>
                 <input
                   type="number"
                   inputMode="decimal"
+                  aria-label={label}
                   step="any"
                   min={0}
                   value={draft}
                   autoFocus
                   onChange={(e) => setDraft(e.target.value)}
                 />
-                <button type="button" onClick={() => setDraft(String(Number(draft) + step))}>
+                <button type="button" aria-label={`+${step}`} onClick={() => setDraft(String(Number(draft) + step))}>
                   +
                 </button>
               </div>

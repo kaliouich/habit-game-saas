@@ -23,7 +23,7 @@ export default function TermsPage() {
 
       <h2>3. Plans, billing &amp; cancellation</h2>
       <ul>
-        <li>The Free plan is limited to 3 habits and the current calendar month, at no cost.</li>
+        <li>The Free plan is limited to 5 habits and the current calendar month, at no cost.</li>
         <li>The Pro plan is a paid subscription (monthly or yearly), billed in advance via Stripe.</li>
         <li>New Pro subscriptions include a 14-day free trial; you can cancel before it ends at no charge.</li>
         <li>

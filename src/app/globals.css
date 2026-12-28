@@ -1,119 +1,41 @@
-/* ─── Design tokens (PLAN.md §6) ─────────────────────────────────────────── */
-/* Défauts = thème gratuit « Ink & Amber ». L'encre #1f2530 est échantillonnée
-   sur la vidéo de spec (noir biaisé bleu). Ces valeurs servent à TOUTES les
-   pages hors dashboard — login, billing, légales, recap — qui n'ont pas
-   d'attribut [data-skin] pour les surcharger. Doit rester synchro avec le
-   thème "classic" de BOARD_SKINS (config.ts). */
+/* ─── Design tokens ──────────────────────────────────────────────────────
+   Une seule identité sur tout le site, celle du planner : ciel rose, cartes
+   blanches, rouge pour l'action, encre noire pour le texte, Rubik partout. */
 :root {
-  /* ── Papier électronique (e-ink) ──
-     Règles de l'encre électronique, respectées à la lettre :
-       · jamais de noir pur ni de blanc pur — l'e-ink ne les affiche pas,
-         il rend un gris chaud très clair et un gris charbon ;
-       · aucune ombre portée : rien ne flotte sur du papier, la séparation
-         se fait au filet ;
-       · couleurs désaturées, comme le Kindle Colorsoft, dont les teintes
-         sont volontairement lavées.
-     Bleu = encre du stylo (les coches), rouge = crayon rouge (aujourd'hui,
-     séries, alertes) — la métaphore du carnet annoté. */
-  --bg: #efece4; /* papier, gris chaud */
-  --cell: #f8f6f1; /* surface claire, jamais #fff */
-  --panel: #35322c; /* charbon doux, jamais #000 */
-  --panel-fg: #f2efe7;
-  --panel-muted: #a8a298;
-  --grid-line: #beb4a0; /* filet — assez soutenu pour se voir sur --bg, pas juste deviné */
-  --fg: #2e2b26; /* encre */
-  --ink-2: #55514a; /* texte secondaire */
-  --muted: #7c766d;
-  --check: #37547f; /* bleu encre, désaturé */
-  --accent: #a4453c; /* rouge crayon, désaturé */
-  --danger: #a4453c;
-  --radius-cell: 3px;
-  --radius-panel: 6px;
-  /* Pas d'ombre : l'e-ink est mat. Les bordures portent la hiérarchie. */
-  --shadow: none;
-
-  /* Une seule famille, comme une liseuse : tout est en sérif. Les anciens noms
-     restent des alias pour ne pas réécrire les ~37 déclarations existantes. */
-  --font-display: var(--font-serif);
-  --font-body: var(--font-serif);
+  --brand: #e4002b;
+  --bg: #fff1ee;
+  --sky: linear-gradient(180deg, #ffb6ad 0, #ffd9d3 320px, #fff1ee 760px);
+  --cell: #fff;
+  --panel: #fff;
+  --panel-fg: #0d0d0d;
+  --panel-muted: #5c555a;
+  --sunk: #f6f1f3;
+  --grid-line: #efcfd0;
+  --fg: #0d0d0d;
+  --ink-2: #3d373b;
+  --muted: #5c555a;
+  --check: #e4002b;
+  --accent: #0d0d0d;
+  --danger: #c4001f;
+  --tone-danger: #c4001f;
+  --tone-warning: #8f5a00;
+  --tone-success: #23752a;
+  --radius-cell: 6px;
+  --radius-panel: 16px;
+  --shadow: 0 6px 20px rgb(120 0 20 / 0.08);
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+  color-scheme: light;
 }
 
-[data-theme="dark"] {
-  --bg: #0d0d0d;
-  --panel: #1a1a1a;
-  --panel-fg: #f2f2f2;
-  --grid-line: #2a2a2a;
-  --cell: #161616;
-  --check: #e8b93c;
-  --fg: #ededed;
-  --muted: #8f8f8c;
-}
-
-/* ─── Midnight — base sombre partagée, scoped à .dashboard ──────────────────
-   Remplace l'ancienne famille "encre" (papier clair désaturé, 8 skins). Une
-   seule base sombre commune à tous les thèmes ; seuls --check et --accent
-   changent par thème (même mécanique qu'avant, juste redéfinie sur fond
-   sombre) — voir les blocs [data-skin=…] plus bas.
-   --tone-danger/warning/success sont volontairement HORS thème : le sens
-   (mauvais/moyen/bon score) ne doit jamais dépendre du thème décoratif choisi. */
-.dashboard,
-.authpage,
-.recap,
-.billingpage,
-.journalpage,
-.insightspage,
-.report,
-.onboardwizard {
-  --bg: #0f1420;
-  --cell: #171e2e;
-  --panel: #0b0f18;
-  --panel-fg: #e8ecf4;
-  --panel-muted: #8a94a8;
-  --grid-line: #2a3547;
-  --fg: #e8ecf4;
-  --ink-2: #b9c4d6;
-  --muted: #7d879c;
-  --danger: #e5544b;
-  --tone-danger: #e5544b;
-  --tone-warning: #f5b93d;
-  --tone-success: #6bcb4b;
-}
-
-/* Doit rester synchro avec BOARD_SKINS (src/lib/config.ts).
-   Les pages hors du dashboard principal (auth, recap, billing, journal,
-   report) n'ont pas de sélecteur de skin — elles adoptent toujours
-   Midnight par défaut, pour ne jamais retomber sur le thème clair de :root. */
-.dashboard[data-skin="midnight"],
-.authpage,
-.recap,
-.billingpage,
-.journalpage,
-.insightspage,
-.report,
-.onboardwizard {
-  --check: #4a9edb;
-  --accent: #7c6cf0;
-}
-.dashboard[data-skin="aurora"] {
-  --check: #21c5a8;
-  --accent: #4a9edb;
-}
-.dashboard[data-skin="ember"] {
-  --check: #f5b93d;
-  --accent: #e5544b;
-}
-.dashboard[data-skin="orchid"] {
-  --check: #b47ce8;
-  --accent: #e85ca0;
-}
-.dashboard[data-skin="lime"] {
-  --check: #6bcb4b;
-  --accent: #21c5a8;
-}
-.dashboard[data-skin="crimson"] {
-  --check: #e5544b;
-  --accent: #d4a017;
-}
+/* Thèmes du tableau : seules la coche et l'accent changent. Toutes les valeurs
+   tiennent un texte blanc. Doit rester synchro avec BOARD_SKINS (config.ts). */
+.dashboard[data-skin="midnight"] { --check: #e4002b; --accent: #0d0d0d; }
+.dashboard[data-skin="aurora"] { --check: #007a66; --accent: #1b62a8; }
+.dashboard[data-skin="ember"] { --check: #a14f00; --accent: #c4001f; }
+.dashboard[data-skin="orchid"] { --check: #7c3aad; --accent: #b4246e; }
+.dashboard[data-skin="lime"] { --check: #2c741c; --accent: #007a66; }
+.dashboard[data-skin="crimson"] { --check: #1d3a8a; --accent: #c4001f; }
 
 /* ─── Reset & base ───────────────────────────────────────────────────────── */
 *,
@@ -139,7 +61,7 @@ body {
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-body), Georgia, 'Times New Roman', serif;
+  font-family: var(--font-body), system-ui, sans-serif;
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
 }
@@ -205,7 +127,7 @@ select {
      CLAIR par défaut du navigateur — le texte de la date devenait illisible
      sur le fond sombre tant que le champ n'était pas focus (le surlignage
      de sélection le rendait visible par accident). */
-  color-scheme: dark;
+  color-scheme: light;
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr) 300px;
   gap: 14px;
@@ -252,7 +174,7 @@ select {
   position: relative;
   background: var(--panel);
   color: var(--panel-fg);
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -360,7 +282,7 @@ select {
 }
 
 .sidebar__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -374,13 +296,13 @@ select {
   justify-content: center;
   gap: 10px;
   margin-top: 10px;
-  border: 1px solid rgb(255 255 255 / 0.25);
+  border: 1px solid rgb(13 13 13 / 0.25);
   border-radius: 6px;
   padding: 4px 8px;
 }
 
 .monthpicker__label {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 14px;
   font-weight: 600;
   min-width: 110px;
@@ -396,15 +318,15 @@ select {
 }
 
 .monthpicker__arrow:hover {
-  background: rgb(255 255 255 / 0.15);
+  background: rgb(13 13 13 / 0.15);
 }
 
 .sidebar__heading {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 16px;
   font-weight: 600;
   text-align: center;
-  border-bottom: 1px solid rgb(255 255 255 / 0.25);
+  border-bottom: 1px solid rgb(13 13 13 / 0.25);
   padding-bottom: 8px;
   margin-bottom: 4px;
 }
@@ -413,7 +335,7 @@ select {
   display: flex;
   align-items: center;
   gap: 6px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  border-bottom: 1px solid rgb(13 13 13 / 0.12);
   padding: 7px 2px;
   font-size: 14px;
 }
@@ -440,7 +362,7 @@ select {
   width: 34px;
   height: 5px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgb(13 13 13 / 0.1);
   overflow: hidden;
 }
 
@@ -479,7 +401,7 @@ select {
   font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  background: rgb(255 255 255 / 0.12);
+  background: rgb(13 13 13 / 0.12);
   border-radius: 8px;
   padding: 1px 6px;
   color: var(--panel-muted);
@@ -504,7 +426,7 @@ select {
   min-height: 28px;
   font-size: 17px;
   color: var(--panel-fg);
-  background: rgb(255 255 255 / 0.08);
+  background: rgb(13 13 13 / 0.08);
   border-radius: 6px;
 }
 
@@ -513,7 +435,7 @@ select {
 }
 
 .habitmenu__trigger:hover {
-  background: rgb(255 255 255 / 0.16);
+  background: rgb(13 13 13 / 0.16);
 }
 
 /* Fixe et centré, pas ancré au déclencheur (position:absolute; right:0) :
@@ -752,8 +674,8 @@ select {
 
 .addhabit input,
 .addhabit select {
-  background: rgb(255 255 255 / 0.08);
-  border: 1px solid rgb(255 255 255 / 0.2);
+  background: rgb(13 13 13 / 0.08);
+  border: 1px solid rgb(13 13 13 / 0.2);
   border-radius: 5px;
   color: var(--panel-fg);
   padding: 4px 6px;
@@ -780,7 +702,7 @@ select {
 
 .addhabit__submit {
   background: var(--accent);
-  color: #111;
+  color: #fff;
   border-radius: 5px;
   font-weight: 700;
   transition: transform 120ms;
@@ -826,7 +748,7 @@ select {
 }
 
 .sidebar__mood {
-  border-top: 1px solid rgb(255 255 255 / 0.2);
+  border-top: 1px solid rgb(13 13 13 / 0.2);
   padding-top: 10px;
 }
 
@@ -854,7 +776,7 @@ select {
 
 /* ─── Streak Shields (Sprint 7) ──────────────────────────────────────────── */
 .shieldpanel {
-  border-top: 1px solid rgb(255 255 255 / 0.14);
+  border-top: 1px solid rgb(13 13 13 / 0.14);
   padding-top: 12px;
   display: flex;
   flex-direction: column;
@@ -862,7 +784,7 @@ select {
 }
 
 .referralnudge {
-  border-top: 1px solid rgb(255 255 255 / 0.14);
+  border-top: 1px solid rgb(13 13 13 / 0.14);
   padding-top: 12px;
   display: flex;
   flex-direction: column;
@@ -880,7 +802,7 @@ select {
 }
 
 .remindersettings {
-  border-top: 1px solid rgb(255 255 255 / 0.14);
+  border-top: 1px solid rgb(13 13 13 / 0.14);
   padding-top: 12px;
   display: flex;
   flex-direction: column;
@@ -960,7 +882,7 @@ select {
 }
 
 .shieldpanel__pip.is-spent {
-  background: rgb(255 255 255 / 0.15);
+  background: rgb(13 13 13 / 0.15);
 }
 
 .shieldpanel__hint {
@@ -1008,7 +930,7 @@ select {
 
 /* ─── Board skin picker (Sprint 6) ───────────────────────────────────────── */
 .skinpicker {
-  border-top: 1px solid rgb(255 255 255 / 0.2);
+  border-top: 1px solid rgb(13 13 13 / 0.2);
   padding-top: 10px;
 }
 
@@ -1027,7 +949,7 @@ select {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--panel-fg);
-  background: rgb(255 255 255 / 0.16);
+  background: rgb(13 13 13 / 0.16);
   border-radius: 8px;
   padding: 1px 6px;
 }
@@ -1081,7 +1003,7 @@ select {
 }
 
 .sidebar__logo {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-weight: 700;
   font-size: 21px;
   line-height: 1.05;
@@ -1123,7 +1045,7 @@ select {
   position: relative;
   background: var(--panel);
   color: var(--panel-fg);
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
   padding: 5px 0;
@@ -1152,7 +1074,7 @@ select {
 /* Jour parfait : toutes les habitudes cochées — pulsation lente de la pastille. */
 .grid__num--perfect {
   background: var(--accent);
-  color: #111;
+  color: #fff;
   animation: perfect-glow 3s ease-in-out infinite;
 }
 
@@ -1362,7 +1284,7 @@ select {
 .grid__wellness {
   background: var(--panel);
   color: var(--panel-fg);
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
   padding: 5px 0;
@@ -1433,7 +1355,7 @@ select {
 }
 
 .donut__pct {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 21px;
   font-weight: 700;
   fill: var(--fg);
@@ -1486,7 +1408,7 @@ select {
   display: block;
   background: var(--panel);
   color: var(--panel-fg);
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
   padding: 5px 0;
@@ -1494,7 +1416,7 @@ select {
 
 .statcard__value {
   display: block;
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 20px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -1512,7 +1434,7 @@ select {
 }
 
 .analysis th {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 12px;
   font-weight: 600;
   border-bottom: 1px solid var(--grid-line);
@@ -1579,7 +1501,7 @@ select {
 }
 
 .tophabits__rank {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-weight: 700;
   width: 18px;
   text-align: center;
@@ -1626,7 +1548,7 @@ select {
 }
 
 .quitcard__name {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-weight: 700;
   font-size: 15px;
 }
@@ -1721,7 +1643,7 @@ select {
 }
 
 .herocard__rank {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -1739,7 +1661,7 @@ select {
 
 .herocard__track {
   height: 6px;
-  background: rgb(255 255 255 / 0.16);
+  background: rgb(13 13 13 / 0.16);
   overflow: hidden;
   margin-top: 9px;
 }
@@ -2010,8 +1932,8 @@ select {
 }
 
 .btn--primary {
-  background: var(--panel);
-  color: var(--panel-fg);
+  background: var(--brand);
+  color: #fff;
 }
 
 .btn--secondary {
@@ -2046,11 +1968,8 @@ select {
   justify-content: center;
   padding: 20px;
   background-color: var(--bg);
-  /* Papier quadrillé : même trame que la grille du tracker. */
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 26px 26px;
+  background-image: var(--sky);
+  background-repeat: no-repeat;
 }
 
 .authcard {
@@ -2080,7 +1999,7 @@ select {
 }
 
 .authcard__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -2104,7 +2023,7 @@ select {
 .authcard__strip i {
   width: 15px;
   height: 15px;
-  border: 1.5px solid rgb(255 255 255 / 0.35);
+  border: 1.5px solid rgb(13 13 13 / 0.35);
   border-radius: var(--radius-cell);
   position: relative;
 }
@@ -2210,7 +2129,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  border-top: 1px solid rgb(255 255 255 / 0.2);
+  border-top: 1px solid rgb(13 13 13 / 0.2);
   padding-top: 10px;
   font-size: 11px;
 }
@@ -2221,7 +2140,7 @@ select {
   color: var(--accent);
   padding-bottom: 8px;
   margin-bottom: 2px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  border-bottom: 1px solid rgb(13 13 13 / 0.12);
 }
 
 .sidebar__report:hover {
@@ -2263,7 +2182,7 @@ select {
 }
 
 .langswitcher--nav {
-  border-color: rgb(255 255 255 / 0.25);
+  border-color: rgb(13 13 13 / 0.25);
   color: var(--m-paper-2);
   font-size: 13px;
   padding: 4px 8px;
@@ -2304,7 +2223,7 @@ select {
 }
 
 .onboarding__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-weight: 700;
   font-size: 16px;
 }
@@ -2332,7 +2251,7 @@ select {
   width: auto;
   white-space: nowrap;
   background: var(--accent);
-  color: #111;
+  color: #fff;
 }
 
 /* ─── Pricing page (dans .marketing → tokens --m-*) ──────────────────────── */
@@ -2344,7 +2263,7 @@ select {
 }
 
 .pricingpage__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 30px;
   font-weight: 800;
   color: var(--m-paper);
@@ -2382,7 +2301,7 @@ select {
 }
 
 .pricingcard__name {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 18px;
   font-weight: 700;
 }
@@ -2392,7 +2311,7 @@ select {
 }
 
 .pricingcard__price {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 34px;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -2426,8 +2345,8 @@ select {
 }
 
 .pricingpage .btn--primary {
-  background: var(--panel);
-  color: var(--panel-fg);
+  background: var(--brand);
+  color: #fff;
 }
 
 .pricingpage .btn--secondary {
@@ -2456,7 +2375,7 @@ select {
 }
 
 .billingpage__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 24px;
   font-weight: 700;
   margin: 16px 0 20px;
@@ -2492,7 +2411,7 @@ select {
 }
 
 .donate__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 16px;
   font-weight: 700;
 }
@@ -2611,7 +2530,7 @@ select {
 }
 
 .referral__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 16px;
   font-weight: 600;
 }
@@ -2654,7 +2573,7 @@ select {
 }
 
 .startover__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 16px;
   font-weight: 600;
 }
@@ -2711,32 +2630,25 @@ select {
    change. Les noms (--m-paper = texte) restent hérités de la version claire
    d'origine ; se fier au commentaire de rôle, pas au nom. */
 .marketing {
-  --m-ground: #0f1420; /* fond de page — .dashboard --bg */
-  --m-panel: #171e2e; /* surface des cartes — .dashboard --cell */
-  --m-panel-2: #0f1420; /* surface enfoncée — .dashboard --bg */
-  --m-sunk: #0f1420;
-  --m-edge: #2a3547; /* bordures — .dashboard --grid-line */
-  --m-edge-hi: #7d879c; /* .dashboard --muted */
-  --m-paper: #e8ecf4; /* texte principal — .dashboard --fg */
-  --m-paper-2: #b9c4d6; /* texte secondaire — .dashboard --ink-2 */
-  --m-dim: #7d879c; /* .dashboard --muted */
-  --m-gold: #4a9edb; /* .dashboard[data-skin="midnight"] --check */
-  --m-coral: #7c6cf0; /* .dashboard[data-skin="midnight"] --accent */
-  --m-mint: #4a9edb;
-  --m-amber: #7c6cf0;
+  --m-ground: var(--bg);
+  --m-panel: var(--cell);
+  --m-panel-2: var(--sunk);
+  --m-sunk: var(--sunk);
+  --m-edge: var(--grid-line);
+  --m-edge-hi: #a8989d;
+  --m-paper: var(--fg);
+  --m-paper-2: var(--ink-2);
+  --m-dim: var(--muted);
+  --m-gold: var(--brand);
+  --m-coral: var(--fg);
+  --m-mint: var(--brand);
+  --m-amber: var(--fg);
 
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: var(--m-ground);
+  background: var(--sky) no-repeat, var(--bg);
   color: var(--m-paper);
-  /* Papier quadrillé : même trame que la grille du tracker, sur --m-edge (pas
-     --grid-line brut, qui reste la valeur claire de :root et détonnerait
-     ici). */
-  background-image:
-    linear-gradient(to right, var(--m-edge) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--m-edge) 1px, transparent 1px);
-  background-size: 26px 26px;
 }
 
 .marketingheader {
@@ -2763,7 +2675,7 @@ select {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-weight: 800;
   font-size: 18px;
   letter-spacing: -0.01em;
@@ -2831,8 +2743,8 @@ select {
 }
 
 .marketingheader .btn--primary {
-  background: var(--panel);
-  color: var(--panel-fg);
+  background: var(--brand);
+  color: #fff;
 }
 
 .marketingfooter {
@@ -2886,7 +2798,7 @@ select {
 }
 
 .hero__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 46px;
   font-weight: 800;
   line-height: 1.05;
@@ -2921,8 +2833,8 @@ select {
 }
 
 .hero .btn--primary.btn--hero {
-  background: var(--panel);
-  color: var(--panel-fg);
+  background: var(--brand);
+  color: #fff;
   box-shadow: none;
 }
 
@@ -2968,7 +2880,7 @@ select {
   display: block;
   font-size: 17px;
   font-weight: 600;
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
 }
 
 .hero__note {
@@ -3017,7 +2929,7 @@ select {
   place-items: center;
   font-weight: 900;
   font-size: 17px;
-  color: var(--panel-fg);
+  color: #fff;
 }
 
 .heroboard__level small {
@@ -3200,7 +3112,7 @@ select {
 }
 
 .features__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 28px;
   font-weight: 800;
   text-align: center;
@@ -3242,7 +3154,7 @@ select {
 }
 
 .featurecard__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 16px;
   font-weight: 700;
   margin-bottom: 6px;
@@ -3265,7 +3177,7 @@ select {
 }
 
 .howitworks__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 28px;
   font-weight: 800;
   margin-bottom: 36px;
@@ -3289,7 +3201,7 @@ select {
 }
 
 .howitworks__step h3 {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 16px;
   font-weight: 700;
   margin: 12px 0 6px;
@@ -3311,7 +3223,7 @@ select {
   background: var(--panel);
   color: var(--panel-fg);
   border-radius: 10px;
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-weight: 800;
   font-size: 14px;
 }
@@ -3333,15 +3245,15 @@ select {
 }
 
 .ctaband h2 {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
 .ctaband .btn--hero {
-  background: var(--panel);
-  color: var(--panel-fg);
+  background: var(--brand);
+  color: #fff;
   box-shadow: none;
 }
 
@@ -3359,7 +3271,7 @@ select {
 }
 
 .legalpage__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 28px;
   font-weight: 700;
   margin-bottom: 6px;
@@ -3373,7 +3285,7 @@ select {
 }
 
 .legalpage h2 {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 17px;
   font-weight: 600;
   margin: 28px 0 10px;
@@ -3401,9 +3313,6 @@ select {
     grid-template-columns: 1fr;
   }
 
-  .heroboard {
-    order: -1;
-  }
 }
 
 @media (max-width: 640px) {
@@ -3652,7 +3561,7 @@ select {
 }
 
 .report__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -3673,7 +3582,7 @@ select {
 
 .report__brand strong {
   display: block;
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 13px;
   color: var(--fg);
 }
@@ -3694,7 +3603,7 @@ select {
 
 .report__kpival {
   display: block;
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 22px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -3716,7 +3625,7 @@ select {
 }
 
 .report__h2 {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -3851,9 +3760,9 @@ select {
 }
 
 .report__period.is-active {
-  background: var(--panel);
-  color: var(--panel-fg);
-  border-color: var(--panel);
+  background: var(--fg);
+  color: #fff;
+  border-color: var(--fg);
 }
 
 .report__period.is-locked {
@@ -4063,7 +3972,7 @@ select {
 }
 
 .subscription-comparison__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 16px;
   font-weight: 600;
   margin-bottom: 16px;
@@ -4193,7 +4102,7 @@ select {
 }
 
 .errorcard__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 20px;
   font-weight: 700;
   color: var(--fg);
@@ -4237,7 +4146,7 @@ select {
 }
 
 .journalpage__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 24px;
   font-weight: 700;
   margin: 12px 0 16px;
@@ -4617,7 +4526,7 @@ select {
 }
 
 .timerpanel__clock {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 32px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -4688,7 +4597,7 @@ select {
 }
 
 .onboardscreen__title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 22px;
   font-weight: 700;
   color: var(--fg);
@@ -4761,7 +4670,7 @@ select {
 
 .onboardoptions__item:hover {
   border-color: var(--check);
-  background: rgb(255 255 255 / 0.04);
+  background: rgb(13 13 13 / 0.04);
 }
 
 /* Volontairement plus discret que .onboardoptions__item : ce n'est pas un
@@ -4825,7 +4734,7 @@ select {
 
 .onboardpick__item--on {
   border-color: var(--check);
-  background: rgb(255 255 255 / 0.04);
+  background: rgb(13 13 13 / 0.04);
 }
 
 .onboardpick__check {
@@ -4896,7 +4805,7 @@ select {
 }
 
 .onboardreview__questlabel {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -5008,7 +4917,7 @@ select {
 
 .timerpanel__log {
   background: var(--accent) !important;
-  color: #111 !important;
+  color: #fff !important;
 }
 
 /* ─── Début de journée (DayStartPicker) ──────────────────────────────────── */
@@ -5070,7 +4979,7 @@ select {
 .weekdays__day--on {
   background: var(--check);
   border-color: var(--check);
-  color: #111;
+  color: #fff;
   opacity: 1;
 }
 
@@ -5118,7 +5027,7 @@ select {
   gap: 4px;
 }
 .insights__value {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: 24px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -5248,3 +5157,72 @@ select {
   color: var(--accent);
   font-weight: 600;
 }
+
+/* ─── Identité planner : finitions communes ──────────────────────────────── */
+h1, h2, h3 { text-wrap: balance; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+}
+.dashboard, .recap, .billingpage, .journalpage, .insightspage, .report, .onboardwizard {
+  background: var(--sky) no-repeat, var(--bg);
+  color: var(--fg);
+}
+.panel, .authcard, .sidebar, .herocard, .pricingcard, .heroboard, .featurecard, .howitworks__step {
+  border: 1.5px solid var(--grid-line);
+  box-shadow: var(--shadow);
+}
+.panel__title { font-weight: 800; letter-spacing: 0; border-bottom: 1.5px solid var(--grid-line); }
+.pricingcard--highlight { border: 2.5px solid var(--brand); }
+.btn { border-radius: 99px; font-weight: 700; touch-action: manipulation; }
+.marketingheader__logo { font-weight: 900; text-transform: uppercase; }
+.marketingheader__logo::after { content: "."; color: var(--brand); margin-inline-start: -9px; }
+.hero__title, .features__title, .howitworks__title, .pricingpage__title, .ctaband h2 { font-weight: 900; }
+.ctaband { border: 2px solid var(--brand); }
+
+.hero__shot { display: block; }
+.hero__shot img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1.5px solid var(--grid-line); box-shadow: 0 24px 60px rgb(120 0 20 / 0.18); }
+.hero__title { font-size: clamp(36px, 5vw, 60px); }
+.boarddemo { max-width: 1100px; margin: 0 auto; padding: 24px 32px; display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 40px; align-items: center; }
+.boarddemo .features__title { text-align: start; margin-bottom: 12px; }
+.boarddemo p { color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+.heroboard__task span:nth-child(2) { text-align: start; }
+.features__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 860px) {
+  .boarddemo { grid-template-columns: minmax(0, 1fr); padding-inline: 20px; }
+  .features__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero__shot img { max-width: 420px; margin-inline: auto; }
+}
+@media (max-width: 560px) { .features__grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Débordements sur téléphone */
+@media (max-width: 640px) {
+  .report__table, .report__grid { display: block; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  .journalpage form input, .journalpage form select { min-width: 0; flex: 1 1 100%; }
+  .referral__linkrow { min-width: 0; flex-wrap: wrap; }
+  .referral__linkrow > * { min-width: 0; max-width: 100%; }
+}
+
+.skiplink { position: absolute; inset-inline-start: 8px; top: -100px; z-index: 50; padding: 10px 16px; border-radius: 99px; background: var(--fg); color: #fff; font-weight: 700; }
+.skiplink:focus { top: 8px; }
+:where(a, button, input, select, textarea, summary) { touch-action: manipulation; }
+body { -webkit-tap-highlight-color: rgb(228 0 43 / 0.15); }
+.habitmenu__panel, .valuecell__panel { overscroll-behavior: contain; }
+.timerpanel__clock, .quitcard__timer, .statcard__value, .report__table td { font-variant-numeric: tabular-nums; }
+[id] { scroll-margin-top: 80px; }
+.authcard__input:focus-visible, .valuecell__stepper input:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+
+/* Pictos d'une couleur et étapes sans cartes : moins de boîtes, plus de texte lisible. */
+.featurecard__icon { width: 32px; height: 32px; fill: none; stroke: var(--brand); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.howitworks__step { background: none; border: none; box-shadow: none; border-top: 3px solid var(--brand); border-radius: 0; padding-inline: 0; }
+.howitworks__num { background: none; color: var(--brand); font-size: 32px; font-weight: 900; justify-content: start; padding: 0; }
+.pricingcard--highlight { background: var(--cell); }
+.marketingheader { box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--m-ground) 88%, transparent); clip-path: inset(0 -100vmax -1px); }
+/* Le ciel couvre toute la fenêtre, pas seulement la colonne de la page. */
+body { background: var(--sky) no-repeat, var(--bg); min-height: 100vh; }
+.recap, .billingpage, .journalpage, .insightspage, .report, .onboardwizard { background: transparent; box-shadow: none; }
+.journalform button, .journalpage__filters button {
+  background: var(--fg); color: #fff; border-radius: 99px; padding: 8px 18px; font-weight: 700; align-self: flex-start;
+}
+/* Le texte SVG du rapport héritait des tailles des graphiques HTML : axe illisible. */
+.trendchart .chart__tick, .trendchart .chart__label { font-size: 7px; transform: none; fill: var(--muted); }

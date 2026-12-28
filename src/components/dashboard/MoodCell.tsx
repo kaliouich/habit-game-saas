@@ -49,7 +49,7 @@ export function MoodCell({ date, value, disabled, field = "value" }: MoodCellPro
         –
       </option>
       {scale.map((m) => (
-        <option key={m.value} value={m.value}>
+        <option key={m.value} value={m.value} aria-label={t(`${scaleKey}.${m.value}`)}>
           {m.emoji}
         </option>
       ))}

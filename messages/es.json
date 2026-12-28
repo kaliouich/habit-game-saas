@@ -6,13 +6,12 @@
   },
   "Marketing": {
     "hero": {
-      "eyebrow": "✦ Convierte tu constancia en un juego que estás ganando",
-      "title": "Tus hábitos, registrados como un <em>juego que de verdad quieres jugar</em>.",
-      "subtitle": "{appName} es un rastreador de hábitos construido alrededor de un tablero: cada hábito, cada día del mes, que vas completando sobre la marcha. Rachas, XP, niveles e insignias — sin notificaciones que generen culpa, solo el registro.",
-      "ctaPrimary": "Empieza gratis — sin tarjeta",
+      "title": "Tu día, <em>puntuado sobre 100</em>.",
+      "subtitle": "{appName} reúne tus 3 tareas, el agua, el sueño, el movimiento, la concentración y tus hábitos en una sola pantalla. Cada gesto hace subir el sol.",
+      "ctaPrimary": "Empezar gratis",
       "ctaSecondary": "Ver precios",
       "getItOn": "DISPONIBLE EN",
-      "note1": "3 hábitos gratis, para siempre",
+      "note1": "5 hábitos gratis, para siempre",
       "note2": "Prueba Pro de 14 días",
       "note3": "Exporta tus datos cuando quieras",
       "preview": {
@@ -28,29 +27,62 @@
         "habit2": "Gimnasio",
         "habit3": "Lectura",
         "habit4": "Trabajo profundo · 2h"
-      }
+      },
+      "shotAlt": "La pantalla del día de Habitcade: la puntuación sobre una montaña y las tarjetas del día"
     },
     "features": {
-      "title": "Todo lo que tenía una hoja de cálculo. Más todo lo que no podía hacer.",
-      "board": { "title": "El tablero mensual", "text": "Una fila por hábito, una columna por día. Todo el mes en una sola pantalla — ningún otro rastreador te muestra esto." },
-      "streaks": { "title": "Rachas y récords", "text": "Rachas de días consecutivos por hábito, más tu récord histórico. Lo que una lista en papel nunca sumó por ti." },
-      "badges": { "title": "Insignias y niveles", "text": "XP por cada marca, niveles a medida que avanzas, insignias por semanas perfectas y rachas largas. El plan gratuito incluye 3 insignias iniciales — Pro desbloquea el resto." },
-      "skins": { "title": "Temas del tablero", "text": "8 temas de color cosméticos para tu tablero. 2 gratis, 6 con Pro — sin ningún efecto en tus datos, solo tu estilo." },
-      "mood": { "title": "Seguimiento del ánimo", "text": "Registra cómo te sentiste cada día y compáralo con tu constancia." },
-      "pause": { "title": "Modo pausa", "text": "¿Te vas de vacaciones? Pausa un hábito y los días intermedios no romperán tu racha (Pro)." }
+      "title": "Lo que hace Habitcade",
+      "board": {
+        "title": "El tablero mensual",
+        "text": "Una fila por hábito, una columna por día. El mes entero cabe en una pantalla."
+      },
+      "streaks": {
+        "title": "Rachas y récords",
+        "text": "Rachas de días consecutivos por hábito, más tu récord histórico. Lo que una lista en papel nunca sumó por ti."
+      },
+      "badges": {
+        "title": "Insignias y niveles",
+        "text": "XP por cada marca, niveles a medida que avanzas, insignias por semanas perfectas y rachas largas. El plan gratuito incluye 3 insignias iniciales — Pro desbloquea el resto."
+      },
+      "skins": {
+        "title": "Temas del tablero",
+        "text": "6 temas de color para tu tablero: 1 gratis, 5 con Pro. Sin efecto en tus datos."
+      },
+      "mood": {
+        "title": "Seguimiento del ánimo",
+        "text": "Registra cómo te sentiste cada día y compáralo con tu constancia."
+      },
+      "pause": {
+        "title": "Modo pausa",
+        "text": "¿Te vas de vacaciones? Pausa un hábito y los días intermedios no romperán tu racha (Pro)."
+      },
+      "score": {
+        "title": "Una puntuación cada día",
+        "text": "Tareas, agua, sueño, movimiento, concentración y hábitos suman una puntuación sobre 100 que puedes comparar con la de ayer."
+      }
     },
     "howItWorks": {
       "title": "Cómo funciona",
-      "step1": { "title": "Añade tus hábitos", "text": "Levantarte temprano, gimnasio, leer — cualquier cosa que quieras construir o dejar." },
-      "step2": { "title": "Marca la casilla, cada día", "text": "Un clic. Instantáneo, sin recargar la página. El XP y la racha se actualizan al momento." },
-      "step3": { "title": "Sube de nivel", "text": "Insignias, temas del tablero y una clasificación te mantienen honesto y con ganas de volver." }
+      "step1": {
+        "title": "Añade tus hábitos",
+        "text": "Levantarte temprano, gimnasio, leer — cualquier cosa que quieras construir o dejar."
+      },
+      "step2": {
+        "title": "Marca la casilla, cada día",
+        "text": "Un clic. Instantáneo, sin recargar la página. El XP y la racha se actualizan al momento."
+      },
+      "step3": {
+        "title": "Sube de nivel",
+        "text": "Insignias, niveles y temas te animan a volver."
+      }
     },
     "cta": {
-      "title": "El primer día es el único nivel difícil.",
+      "title": "Empieza con 5 hábitos gratis",
       "button": "Empezar gratis"
     }
   },
   "MarketingNav": {
+    "skip": "Ir al contenido",
     "features": "Funciones",
     "pricing": "Precios",
     "dashboard": "Panel",

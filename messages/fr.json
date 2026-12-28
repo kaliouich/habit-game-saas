@@ -6,13 +6,12 @@
   },
   "Marketing": {
     "hero": {
-      "eyebrow": "✦ Transformez votre assiduité en jeu que vous êtes en train de gagner",
-      "title": "Vos habitudes, suivies comme un <em>jeu que vous avez vraiment envie de jouer</em>.",
-      "subtitle": "{appName} est un tracker d'habitudes construit autour d'un tableau unique : chaque habitude, chaque jour du mois, que vous remplissez au fil de l'eau. Séries, XP, niveaux et badges — pas de notifications culpabilisantes, juste le suivi.",
-      "ctaPrimary": "Commencer gratuitement — sans carte bancaire",
+      "title": "Votre journée, <em>notée sur 100</em>.",
+      "subtitle": "{appName} réunit vos 3 tâches, l'eau, le sommeil, le mouvement, la concentration et vos habitudes sur un seul écran. Chaque geste fait monter le soleil.",
+      "ctaPrimary": "Commencer gratuitement",
       "ctaSecondary": "Voir les tarifs",
       "getItOn": "DISPONIBLE SUR",
-      "note1": "3 habitudes gratuites, pour toujours",
+      "note1": "5 habitudes gratuites, pour toujours",
       "note2": "Essai Pro de 14 jours",
       "note3": "Exportez vos données à tout moment",
       "preview": {
@@ -28,29 +27,62 @@
         "habit2": "Gym",
         "habit3": "Lecture",
         "habit4": "Travail profond · 2h"
-      }
+      },
+      "shotAlt": "L'écran du jour de Habitcade : le score au-dessus d'une montagne et les cartes du jour"
     },
     "features": {
-      "title": "Tout ce qu'un tableur permettait. Plus tout ce qu'il ne pouvait pas faire.",
-      "board": { "title": "Le tableau mensuel", "text": "Une ligne par habitude, une colonne par jour. Le mois entier sur un seul écran — aucun autre tracker ne montre ça." },
-      "streaks": { "title": "Séries & records", "text": "Des séries de jours consécutifs par habitude, plus votre record absolu. Ce qu'une checklist papier n'a jamais totalisé pour vous." },
-      "badges": { "title": "Badges & niveaux", "text": "De l'XP à chaque coche, des niveaux au fil du temps, des badges pour les semaines parfaites et les longues séries. Le plan gratuit offre 3 badges de départ — Pro débloque le reste." },
-      "skins": { "title": "Thèmes du tableau", "text": "8 thèmes de couleurs cosmétiques pour votre tableau. 2 gratuits, 6 avec Pro — aucun effet sur vos données, juste votre goût." },
-      "mood": { "title": "Suivi de l'humeur", "text": "Notez comment vous vous sentez chaque jour et voyez comment ça s'aligne avec votre régularité." },
-      "pause": { "title": "Mode pause", "text": "En vacances ? Mettez une habitude en pause et les jours entre les deux ne casseront pas votre série (Pro)." }
+      "title": "Ce que fait Habitcade",
+      "board": {
+        "title": "Le tableau mensuel",
+        "text": "Une ligne par habitude, une colonne par jour. Le mois entier tient sur un seul écran."
+      },
+      "streaks": {
+        "title": "Séries & records",
+        "text": "Des séries de jours consécutifs par habitude, plus votre record absolu. Ce qu'une checklist papier n'a jamais totalisé pour vous."
+      },
+      "badges": {
+        "title": "Badges & niveaux",
+        "text": "De l'XP à chaque coche, des niveaux au fil du temps, des badges pour les semaines parfaites et les longues séries. Le plan gratuit offre 3 badges de départ — Pro débloque le reste."
+      },
+      "skins": {
+        "title": "Thèmes du tableau",
+        "text": "6 thèmes de couleurs pour le tableau : 1 gratuit, 5 avec Pro. Aucun effet sur vos données."
+      },
+      "mood": {
+        "title": "Suivi de l'humeur",
+        "text": "Notez comment vous vous sentez chaque jour et voyez comment ça s'aligne avec votre régularité."
+      },
+      "pause": {
+        "title": "Mode pause",
+        "text": "En vacances ? Mettez une habitude en pause et les jours entre les deux ne casseront pas votre série (Pro)."
+      },
+      "score": {
+        "title": "Un score chaque jour",
+        "text": "Tâches, eau, sommeil, mouvement, concentration et habitudes : tout compte dans un score sur 100, à comparer avec hier."
+      }
     },
     "howItWorks": {
       "title": "Comment ça marche",
-      "step1": { "title": "Ajoutez vos habitudes", "text": "Se lever tôt, la salle, la lecture — tout ce que vous voulez construire ou arrêter." },
-      "step2": { "title": "Cochez la case, chaque jour", "text": "Un clic. Instantané, sans rechargement de page. L'XP et la série se mettent à jour en direct." },
-      "step3": { "title": "Montez de niveau", "text": "Badges, thèmes et un classement vous gardent honnête et vous donnent envie de revenir." }
+      "step1": {
+        "title": "Ajoutez vos habitudes",
+        "text": "Se lever tôt, la salle, la lecture — tout ce que vous voulez construire ou arrêter."
+      },
+      "step2": {
+        "title": "Cochez la case, chaque jour",
+        "text": "Un clic. Instantané, sans rechargement de page. L'XP et la série se mettent à jour en direct."
+      },
+      "step3": {
+        "title": "Montez de niveau",
+        "text": "Badges, niveaux et thèmes vous donnent envie de revenir."
+      }
     },
     "cta": {
-      "title": "Le premier jour est le seul niveau difficile.",
+      "title": "Commencez avec 5 habitudes gratuites",
       "button": "Commencer gratuitement"
     }
   },
   "MarketingNav": {
+    "skip": "Aller au contenu",
     "features": "Fonctionnalités",
     "pricing": "Tarifs",
     "dashboard": "Tableau de bord",

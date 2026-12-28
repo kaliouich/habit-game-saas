@@ -13,7 +13,7 @@
   padding-bottom: max(16px, env(safe-area-inset-bottom));
   background: linear-gradient(180deg, #ffb6ad 0%, #ffd9d3 45%, #fff1ee 100%);
   color: var(--ink);
-  font-family: var(--font-planner), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: clip;
 }
 .planner button { cursor: pointer; }

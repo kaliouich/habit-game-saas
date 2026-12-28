@@ -88,10 +88,11 @@ export async function MonthGrid({ stats, habits, today }: MonthGridProps) {
                     .join(" ")}
                 >
                   {!h.unit || h.unit === "TIMES" ? (
-                    <DayCheckbox habitId={h.id} date={d.date} checked={h.loggedDates.has(d.date)} disabled={d.date > today} />
+                    <DayCheckbox habitId={h.id} name={h.name} date={d.date} checked={h.loggedDates.has(d.date)} disabled={d.date > today} />
                   ) : (
                     <DayValueCell
                       habitId={h.id}
+                      name={h.name}
                       date={d.date}
                       value={h.logValues?.get(d.date) ?? 0}
                       target={h.targetValue ?? 1}

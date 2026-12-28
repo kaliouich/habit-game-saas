@@ -5,13 +5,14 @@ import { toggleLog } from "@/lib/actions/logs";
 
 interface DayCheckboxProps {
   habitId: string;
+  name: string;
   date: string;
   checked: boolean;
   disabled: boolean; // jour futur
 }
 
 /** V3 + V11 : la coche s'affiche immédiatement (optimistic), l'action tourne en fond. */
-export function DayCheckbox({ habitId, date, checked, disabled }: DayCheckboxProps) {
+export function DayCheckbox({ habitId, name, date, checked, disabled }: DayCheckboxProps) {
   const [, startTransition] = useTransition();
   const [optimistic, setOptimistic] = useOptimistic(checked);
   // `null` = aucune animation en cours ; un id incrémental force le remount du
@@ -28,7 +29,7 @@ export function DayCheckbox({ habitId, date, checked, disabled }: DayCheckboxPro
       type="button"
       role="checkbox"
       aria-checked={optimistic}
-      aria-label={`${date}`}
+      aria-label={`${name} — ${date}`}
       className={optimistic ? "cell cell--checked" : "cell"}
       onClick={() => {
         const next = !optimistic;

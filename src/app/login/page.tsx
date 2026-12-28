@@ -1,3 +1,4 @@
+import { PLAN_LIMITS } from "@/lib/config";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -66,6 +67,7 @@ export default async function LoginPage() {
                 placeholder="you@example.com"
                 required
                 autoComplete="email"
+                spellCheck={false}
                 className="authcard__input"
               />
               <button type="submit" className="btn btn--primary">
@@ -77,7 +79,7 @@ export default async function LoginPage() {
           {!googleEnabled && !emailEnabled && <p className="authcard__hint">{t("settingUp")}</p>}
         </div>
 
-        <p className="authcard__foot">{t("footNote", { count: 5 })}</p>
+        <p className="authcard__foot">{t("footNote", { count: PLAN_LIMITS.FREE.maxHabits })}</p>
       </div>
     </div>
   );

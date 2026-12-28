@@ -345,7 +345,7 @@ export function FocusCard({ rounds, commit, muted }: { rounds: number; commit: C
         ))}
       </div>
       {end > 0 && (
-        <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={t("title")}>
+        <div className={styles.overlay} role="dialog" aria-modal="true" aria-label={t("title")} onKeyDown={(e) => e.key === "Escape" && storeEnd(0)}>
           <p dir="ltr">
             {String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}
           </p>

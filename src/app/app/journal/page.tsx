@@ -70,7 +70,7 @@ export default async function JournalPage({ searchParams }: Props) {
       <JournalForm today={today} habits={habits} />
 
       <form className="journalpage__filters" method="get">
-        <select name="habitId" defaultValue={habitId ?? ""}>
+        <select name="habitId" aria-label={t("allHabits")} defaultValue={habitId ?? ""}>
           <option value="">{t("allHabits")}</option>
           {habits.map((h) => (
             <option key={h.id} value={h.id}>
@@ -78,7 +78,7 @@ export default async function JournalPage({ searchParams }: Props) {
             </option>
           ))}
         </select>
-        <input type="search" name="q" defaultValue={query ?? ""} placeholder={t("search")} />
+        <input type="search" name="q" aria-label={t("search")} defaultValue={query ?? ""} placeholder={t("search")} />
         <button type="submit">{t("filter")}</button>
         {(habitId || query) && <Link href="/app/journal">{t("clear")}</Link>}
       </form>

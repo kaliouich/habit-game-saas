@@ -187,3 +187,9 @@ export function normalizeScheduleDays(days: readonly number[] | undefined): numb
   const set = [...new Set((days ?? []).filter((n) => Number.isInteger(n) && n >= 0 && n <= 6))].sort((a, b) => a - b);
   return set.length === 7 ? [] : set;
 }
+
+/** Lendemain d'une date calendaire. */
+export function nextDay(date: ISODate): ISODate {
+  const t = new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)) + 1));
+  return `${t.getUTCFullYear()}-${pad2(t.getUTCMonth() + 1)}-${pad2(t.getUTCDate())}`;
+}

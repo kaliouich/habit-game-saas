@@ -153,6 +153,9 @@ export async function Sidebar({ month, habits, stats, canAdd, limit, userEmail, 
           ))}
         </p>
         <div className="sidebar__account">
+          <Link href="/app" className="sidebar__report">
+            {t("todayLink")}
+          </Link>
           <Link href="/app/journal" className="sidebar__report">
             📓 {t("journal")}
           </Link>

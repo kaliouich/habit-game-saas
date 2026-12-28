@@ -130,3 +130,8 @@ export type HabitUnitKey = (typeof HABIT_UNITS)[number]["key"];
 export function habitUnitConfig(key: string): (typeof HABIT_UNITS)[number] {
   return HABIT_UNITS.find((u) => u.key === key) ?? HABIT_UNITS[0];
 }
+
+/** Planner : objectifs d'une journée et barème sur 100 (voir computeDayScore). */
+export const PLANNER_TARGETS = { tasks: 3, focusRounds: 4, sleepMinutes: 480, water: 8, moveMinutes: 30 } as const;
+export const PLANNER_POINTS = { tasks: 30, focus: 20, sleep: 15, habits: 15, water: 10, move: 10 } as const;
+export const FOCUS_PRESETS = [15, 25, 45] as const;

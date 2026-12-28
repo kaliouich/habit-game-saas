@@ -200,6 +200,7 @@
     "dailyProgress": "Progression quotidienne",
     "quitHabits": "Habitudes à arrêter",
     "sidebar": {
+      "todayLink": "Aujourd'hui",
       "month": "Mois",
       "previousMonth": "Mois précédent",
       "nextMonth": "Mois suivant",
@@ -552,5 +553,75 @@
       "best": "Record"
     },
     "from": "Du"
+  },
+  "Planner": {
+    "tabs": {
+      "today": "Aujourd'hui",
+      "habits": "Habitudes"
+    },
+    "sound": "Son",
+    "yesterday": "Hier {score}",
+    "scoreLabel": "Score du jour : {score} sur 100",
+    "toastFull": "100. Le soleil est levé.",
+    "toastPassed": "Tu as dépassé hier.",
+    "headline": {
+      "night": "Il fait encore nuit.",
+      "rising": "Ça se lève.",
+      "ahead": "Devant hier.",
+      "full": "Il s'est levé."
+    },
+    "sub": {
+      "night": "Une petite chose pour commencer.",
+      "rising": "Continue de monter.",
+      "ahead": "Tu es devant hier.",
+      "full": "Journée complète. Repose-toi.",
+      "toBeat": "Encore {points, plural, one {# point} other {# points}} pour battre hier."
+    },
+    "tasks": {
+      "title": "{count} choses",
+      "today": "Aujourd'hui",
+      "tomorrow": "Demain",
+      "empty": "Rien de choisi.",
+      "placeholder": "Vide ta tête ici…",
+      "add": "Ajouter",
+      "moveUp": "Remonter",
+      "delete": "Supprimer"
+    },
+    "water": {
+      "title": "Eau",
+      "of": "{value} sur {target}",
+      "more": "+ verre",
+      "less": "Retirer un verre"
+    },
+    "sleep": {
+      "title": "Sommeil",
+      "goal": "Objectif {hours} h",
+      "good": "Tu as bien dormi",
+      "hint": "Tourne l'anneau"
+    },
+    "move": {
+      "title": "Mouvement",
+      "of": "{value} sur {target} min",
+      "lift": "Soulève jusqu'ici",
+      "more": "+ 10 min",
+      "less": "Retirer 10 minutes"
+    },
+    "focus": {
+      "title": "Concentration",
+      "of": "{value} sur {target} tours",
+      "start": "Lancer un tour de {minutes} minutes",
+      "running": "Une seule chose à la fois.",
+      "stop": "Abandonner ce tour"
+    },
+    "habits": {
+      "title": "Habitudes",
+      "edit": "Changer",
+      "rest": "Jour de repos.",
+      "none": "Pas encore d'habitude."
+    },
+    "year": {
+      "left": "{days, plural, one {# jour restant} other {# jours restants}}",
+      "chart": "Score de chaque jour de l'année"
+    }
   }
 }

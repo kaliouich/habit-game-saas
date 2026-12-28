@@ -200,6 +200,7 @@
     "dailyProgress": "Daily Progress",
     "quitHabits": "Quit Habits",
     "sidebar": {
+      "todayLink": "Today",
       "month": "Month",
       "previousMonth": "Previous month",
       "nextMonth": "Next month",
@@ -552,5 +553,75 @@
       "best": "Best"
     },
     "from": "From"
+  },
+  "Planner": {
+    "tabs": {
+      "today": "Today",
+      "habits": "Habits"
+    },
+    "sound": "Sound",
+    "yesterday": "Yesterday {score}",
+    "scoreLabel": "Today's score: {score} out of 100",
+    "toastFull": "100. The sun is up.",
+    "toastPassed": "You passed yesterday.",
+    "headline": {
+      "night": "Still night.",
+      "rising": "It's rising.",
+      "ahead": "Past yesterday.",
+      "full": "It's up."
+    },
+    "sub": {
+      "night": "One small thing to start.",
+      "rising": "Keep climbing.",
+      "ahead": "You are ahead of yesterday.",
+      "full": "A full day. Now rest.",
+      "toBeat": "{points, plural, one {# point} other {# points}} to beat yesterday."
+    },
+    "tasks": {
+      "title": "{count} things",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "empty": "Nothing picked yet.",
+      "placeholder": "Empty your head here…",
+      "add": "Add",
+      "moveUp": "Move up",
+      "delete": "Delete"
+    },
+    "water": {
+      "title": "Water",
+      "of": "{value} of {target}",
+      "more": "+ glass",
+      "less": "Remove a glass"
+    },
+    "sleep": {
+      "title": "Sleep",
+      "goal": "Goal {hours} h",
+      "good": "You slept well",
+      "hint": "Turn the ring"
+    },
+    "move": {
+      "title": "Movement",
+      "of": "{value} of {target} min",
+      "lift": "Lift it up to here",
+      "more": "+ 10 min",
+      "less": "Remove 10 minutes"
+    },
+    "focus": {
+      "title": "Focus",
+      "of": "{value} of {target} rounds",
+      "start": "Start a {minutes}-minute round",
+      "running": "Stay on one thing.",
+      "stop": "Give up this round"
+    },
+    "habits": {
+      "title": "Habits",
+      "edit": "Edit",
+      "rest": "Rest day.",
+      "none": "No habits yet."
+    },
+    "year": {
+      "left": "{days, plural, one {# day left} other {# days left}}",
+      "chart": "Daily scores for the year"
+    }
   }
 }

@@ -48,6 +48,7 @@ model User {
   shields              StreakShield[]
   journalEntries       JournalEntry[]
   tasks                Task[]
+  dayLogs              DayLog[]
   accounts             Account[]
   sessions             Session[]
   mobileAuthCodes      MobileAuthCode[]
@@ -206,6 +207,21 @@ model StreakShield {
 
   @@unique([userId, date])
   @@index([userId])
+}
+
+/// Planner : les compteurs d'une journée qui ne sont pas des habitudes. Sert au
+/// score sur 100 (lib/stats.ts, computeDayScore). Objectifs : PLANNER_TARGETS.
+model DayLog {
+  id           String @id @default(cuid())
+  userId       String
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date         String // "YYYY-MM-DD" dans le fuseau du user
+  water        Int    @default(0) // verres
+  sleepMinutes Int    @default(0) // la nuit qui précède `date`
+  moveMinutes  Int    @default(0)
+  focusRounds  Int    @default(0)
+
+  @@unique([userId, date])
 }
 
 model MoodLog {

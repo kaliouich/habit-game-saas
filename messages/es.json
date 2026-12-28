@@ -200,6 +200,7 @@
     "dailyProgress": "Progreso diario",
     "quitHabits": "Hábitos a dejar",
     "sidebar": {
+      "todayLink": "Hoy",
       "month": "Mes",
       "previousMonth": "Mes anterior",
       "nextMonth": "Mes siguiente",
@@ -552,5 +553,75 @@
       "best": "Récord"
     },
     "from": "Desde"
+  },
+  "Planner": {
+    "tabs": {
+      "today": "Hoy",
+      "habits": "Hábitos"
+    },
+    "sound": "Sonido",
+    "yesterday": "Ayer {score}",
+    "scoreLabel": "Puntuación de hoy: {score} de 100",
+    "toastFull": "100. Ha salido el sol.",
+    "toastPassed": "Has superado a ayer.",
+    "headline": {
+      "night": "Aún es de noche.",
+      "rising": "Va saliendo.",
+      "ahead": "Por delante de ayer.",
+      "full": "Ya salió."
+    },
+    "sub": {
+      "night": "Algo pequeño para empezar.",
+      "rising": "Sigue subiendo.",
+      "ahead": "Vas por delante de ayer.",
+      "full": "Día completo. Ahora descansa.",
+      "toBeat": "{points, plural, one {# punto} other {# puntos}} para superar a ayer."
+    },
+    "tasks": {
+      "title": "{count} cosas",
+      "today": "Hoy",
+      "tomorrow": "Mañana",
+      "empty": "Nada elegido aún.",
+      "placeholder": "Vacía tu cabeza aquí…",
+      "add": "Añadir",
+      "moveUp": "Subir",
+      "delete": "Eliminar"
+    },
+    "water": {
+      "title": "Agua",
+      "of": "{value} de {target}",
+      "more": "+ vaso",
+      "less": "Quitar un vaso"
+    },
+    "sleep": {
+      "title": "Sueño",
+      "goal": "Meta {hours} h",
+      "good": "Has dormido bien",
+      "hint": "Gira el anillo"
+    },
+    "move": {
+      "title": "Movimiento",
+      "of": "{value} de {target} min",
+      "lift": "Levántala hasta aquí",
+      "more": "+ 10 min",
+      "less": "Quitar 10 minutos"
+    },
+    "focus": {
+      "title": "Concentración",
+      "of": "{value} de {target} rondas",
+      "start": "Empezar una ronda de {minutes} minutos",
+      "running": "Una sola cosa a la vez.",
+      "stop": "Abandonar la ronda"
+    },
+    "habits": {
+      "title": "Hábitos",
+      "edit": "Cambiar",
+      "rest": "Día de descanso.",
+      "none": "Todavía no hay hábitos."
+    },
+    "year": {
+      "left": "{days, plural, one {Queda # día} other {Quedan # días}}",
+      "chart": "Puntuación de cada día del año"
+    }
   }
 }

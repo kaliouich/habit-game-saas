@@ -11,8 +11,13 @@ export default getRequestConfig(async () => {
   const cookieLocale = store.get(LOCALE_COOKIE)?.value;
   const locale: Locale = LOCALES.includes(cookieLocale as Locale) ? (cookieLocale as Locale) : DEFAULT_LOCALE;
 
+  const load = async (l: Locale) => (await import(`../../messages/${l}.json`)).default;
+  const messages = await load(locale);
+
   return {
     locale,
-    messages: (await import(`../../messages/${locale}.json`)).default,
+    // L'arabe ne couvre pour l'instant que le planner : le reste de l'app
+    // retombe sur l'anglais, espace de noms par espace de noms.
+    messages: locale === "ar" ? { ...(await load(DEFAULT_LOCALE)), ...messages, Common: { ...(await load(DEFAULT_LOCALE)).Common, ...messages.Common } } : messages,
   };
 });

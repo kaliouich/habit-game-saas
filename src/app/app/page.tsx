@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Rubik } from "next/font/google";
 import { getLocale } from "next-intl/server";
 import { getCurrentUser } from "@/lib/user";
 import { getDashboardData, getTasksForDashboard } from "@/lib/data";
@@ -7,16 +8,36 @@ import { canAddHabit, maxHabits, canViewMonth } from "@/lib/quotas";
 import { resolveBoardSkin } from "@/lib/config";
 import { Dashboard } from "@/components/dashboard/Dashboard";
 import { OnboardingBanner } from "@/components/dashboard/OnboardingBanner";
+import { HabitReminderSync } from "@/components/dashboard/HabitReminderSync";
+import { AdBanner } from "@/components/AdBanner";
+import { Planner } from "@/components/planner/Planner";
+import { getPlannerData } from "@/lib/plannerData";
 
 export const dynamic = "force-dynamic";
+
+// Latin + arabe pour le planner.
+const rubik = Rubik({ variable: "--font-planner", subsets: ["latin", "arabic"], display: "swap" });
 
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string }>;
+  searchParams: Promise<{ month?: string; view?: string }>;
 }) {
-  const { month: rawMonth } = await searchParams; // Next 16 : searchParams est une Promise
+  const { month: rawMonth, view } = await searchParams; // Next 16 : searchParams est une Promise
   const user = await getCurrentUser();
+
+  // Accueil = le planner du jour ; la grille mensuelle reste sur ?view=grid et ?month=.
+  if (!rawMonth && view !== "grid") {
+    const data = await getPlannerData(user);
+    return (
+      <div className={rubik.variable}>
+        <HabitReminderSync habits={data.reminders} />
+        {!data.hasHabits && <OnboardingBanner />}
+        <Planner data={data} />
+        <AdBanner showAds={user.plan === "FREE"} slot="0000000000" />
+      </div>
+    );
+  }
   const current = currentMonth(user.timezone, user.dayStartHour);
   const month = isValidMonthKey(rawMonth) ? rawMonth : current;
   if (!canViewMonth(user.plan, month, current)) {

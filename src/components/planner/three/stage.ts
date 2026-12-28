@@ -32,6 +32,8 @@ export interface Model {
   /** Rotation maximale au doigt (rad). */
   turnLimit?: number;
   animate?(time: number, energy: number): void;
+  /** Décalage latéral de la caméra (montagne). */
+  sway?(offset: number): void;
   /** Champ vertical à garder ; élargi si le canvas est plus haut que large,
    *  pour que l'objet ne soit pas rogné sur les côtés. */
   fit?: number;

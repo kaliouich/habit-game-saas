@@ -8,6 +8,7 @@ let last = 0;
 /** Écart mini entre deux images ; s'allonge sur un appareil lent, pour que
  *  l'animation n'occupe jamais plus d'un tiers du temps. */
 let gap = 30;
+let cost = 0;
 
 function loop(now: number) {
   frame = actors.size ? requestAnimationFrame(loop) : 0;
@@ -16,7 +17,8 @@ function loop(now: number) {
   last = now;
   const start = performance.now();
   actors.forEach((act) => act(now / 1000, dt));
-  gap = Math.min(200, Math.max(30, (performance.now() - start) * 3));
+  cost += (performance.now() - start - cost) * 0.2;
+  gap = Math.min(200, Math.max(30, cost * 3));
 }
 
 function play(actor: (time: number, dt: number) => void) {
@@ -32,12 +34,57 @@ export interface Motion {
 
 const clamp = (v: number, max: number) => Math.min(Math.max(v, -max), max);
 
+/** Grand décor : la caméra se balance doucement et suit un peu la souris.
+ *  Chaque image redessine toute la montagne, donc ~20 images/s au plus, et on
+ *  y renonce si l'appareil met trop de temps à la dessiner. */
+function sway(model: Model, canvas: HTMLCanvasElement, draw: () => void): Motion {
+  let mouse = 0;
+  let eased = 0;
+  let since = 0;
+  let frames = 0;
+  let before = 0;
+  let interval = 60;
+  const move = (e: PointerEvent) => {
+    if (e.pointerType === "mouse") mouse = e.clientX / window.innerWidth - 0.5;
+  };
+  const seen = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) play(act);
+    else actors.delete(act);
+  });
+  const stop = () => {
+    seen.disconnect();
+    actors.delete(act);
+    window.removeEventListener("pointermove", move);
+  };
+  function act(time: number, dt: number) {
+    since += dt;
+    if (since < 0.048) return;
+    eased += (mouse - eased) * Math.min(1, since * 3);
+    since = 0;
+    model.sway!(Math.sin(time * 0.35) * 0.9 + eased * 1.6);
+    draw();
+    // On juge sur l'écart réel entre deux images : le temps de dessin mesuré en
+    // JavaScript ignore le travail de la carte graphique. Les premières images
+    // (compilation) et les reprises après une pause ne comptent pas.
+    const now = performance.now();
+    const step = now - before;
+    before = now;
+    if (++frames <= 3 || step > 1000) return;
+    interval += (step - interval) * 0.2;
+    if (frames > 8 && interval > 140) stop();
+  }
+  window.addEventListener("pointermove", move);
+  seen.observe(canvas);
+  return { kick: () => {}, stop };
+}
+
 export function animate(model: Model, canvas: HTMLCanvasElement, draw: () => void): Motion {
   const { pivot } = model;
   const zone = canvas.parentElement;
-  if (!pivot || !zone || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return { kick: () => {}, stop: () => {} };
-  }
+  const none = { kick: () => {}, stop: () => {} };
+  if (!zone || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return none;
+  if (model.sway) return sway(model, canvas, draw);
+  if (!pivot) return none;
   // Décalage propre à chaque carte : elles ne flottent pas toutes ensemble.
   const phase = Math.random() * 10;
   let turn = 0; // rotation donnée par le doigt, revient doucement à zéro

@@ -162,14 +162,25 @@ function mountain(): Model {
   scene.add(terrain(), path.group);
   scene.fog = new THREE.Fog(0xffc9c2, 25, 46);
   lights(scene, 1.0, 2.2);
+  let shift = 0;
+  let home = { x: 0, y: 5.5 };
+  /** La caméra tourne légèrement autour du massif : le relief se décale. */
+  const aim = () => {
+    camera.position.set(home.x + shift, home.y, 27);
+    camera.lookAt(home.x + shift * 0.3, home.y - 0.3, 0);
+  };
   return {
     scene,
     camera,
+    sway(offset) {
+      shift = offset;
+      aim();
+    },
     // Écran étroit : la caméra glisse vers la cime pour la garder dans le cadre.
     frame(aspect) {
       const narrow = aspect < 1.2;
-      camera.position.x = narrow ? -4 : 0;
-      camera.position.y = narrow ? 7.8 : 5.5;
+      home = narrow ? { x: -4, y: 7.8 } : { x: 0, y: 5.5 };
+      aim();
     },
     update(value) {
       path.set(value);

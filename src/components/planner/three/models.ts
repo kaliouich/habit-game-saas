@@ -56,39 +56,117 @@ function ridge(x: number, z: number) {
   return sum / 2;
 }
 
-function mountain(): Model {
-  const { scene, camera } = base(34, [0, 5.5, 27], [0, 5.2, 0]);
-  const flat = new THREE.PlaneGeometry(64, 24, 260, 110);
+const PEAK = { x: -8.5, z: -3 };
+
+function heightAt(x: number, z: number) {
+  const peak = (cx: number, h: number, r: number) => h * Math.max(0, 1 - Math.hypot(x - cx, (z - PEAK.z) * 1.3) / r) ** 1.35;
+  const massif = Math.max(peak(PEAK.x, 12, 12), peak(14, 5.2, 10), peak(3, 3.2, 9), peak(-22, 4.5, 9));
+  const rough = ridge(x * 0.28, z * 0.28);
+  const detail = (ridge(x * 1.3, z * 1.3) - 0.6) * Math.min(massif / 6, 1) * 0.7;
+  return massif * (0.62 + rough * 0.6) + detail + rough * 1.3 - 1.4;
+}
+
+function terrain() {
+  const flat = new THREE.PlaneGeometry(64, 24, 420, 170);
   flat.rotateX(-Math.PI / 2);
   const pos = flat.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const z = pos.getZ(i);
-    const peak = (cx: number, h: number, r: number) => h * Math.max(0, 1 - Math.hypot(x - cx, (z + 3) * 1.3) / r) ** 1.35;
-    const massif = Math.max(peak(-8.5, 12.5, 12), peak(14, 5.2, 10), peak(3, 3.2, 9), peak(-22, 4.5, 9));
-    const rough = ridge(x * 0.28, z * 0.28);
-    pos.setY(i, massif * (0.62 + rough * 0.6) + rough * 1.3 - 1.4);
-  }
+  for (let i = 0; i < pos.count; i++) pos.setY(i, heightAt(pos.getX(i), pos.getZ(i)));
   const geometry = flat.toNonIndexed();
   geometry.computeVertexNormals();
   const p = geometry.attributes.position;
   const n = geometry.attributes.normal;
   const colors = new Float32Array(p.count * 3);
-  const snow = new THREE.Color(0xffe2dc);
-  const rock = new THREE.Color(0x2e1a1f);
+  const snow = new THREE.Color(0xffece8);
+  const shade = new THREE.Color(0xf2c4c0);
+  const rock = new THREE.Color(0x4a3236);
+  const dark = new THREE.Color(0x21141a);
   for (let i = 0; i < p.count; i += 3) {
     const x = p.getX(i);
+    const y = p.getY(i);
     const z = p.getZ(i);
     const steep = 1 - n.getY(i);
-    const bare = steep + noise(x * 1.1, z * 1.1) * 0.5 > 0.68 && p.getY(i) > 0.9;
-    const c = bare ? rock : snow;
+    // Coulées étirées dans la pente : la roche affleure en veines, pas en taches.
+    const vein = noise(x * 2.4 + y * 0.9, z * 0.8) * 0.65 + noise(x * 6, z * 3) * 0.35;
+    const bare = y > 0.9 && steep * 0.75 + vein * 0.75 > 0.82;
+    const c = bare ? (noise(x * 3, z * 3) > 0.5 ? rock : dark) : noise(x * 1.7, z * 1.7) > 0.6 ? shade : snow;
     for (let k = 0; k < 3; k++) c.toArray(colors, (i + k) * 3);
   }
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-  scene.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95 })));
-  scene.fog = new THREE.Fog(0xffc9c2, 24, 46);
+  return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95 }));
+}
+
+/** Chemin en lacets jusqu'à la cime, 7 points et un drapeau. */
+function trail() {
+  let top = new THREE.Vector3(PEAK.x, heightAt(PEAK.x, PEAK.z), PEAK.z);
+  for (let x = PEAK.x - 1.5; x <= PEAK.x + 1.5; x += 0.1) {
+    for (let z = PEAK.z - 1; z <= PEAK.z + 1; z += 0.1) {
+      const y = heightAt(x, z);
+      if (y > top.y) top = new THREE.Vector3(x, y, z);
+    }
+  }
+  const points = Array.from({ length: 48 }, (_, i) => {
+    const left = 1 - i / 47;
+    const x = top.x + left * (2 + 2.4 * Math.sin(left * Math.PI * 3));
+    const z = top.z + left * 6.5;
+    return new THREE.Vector3(x, heightAt(x, z) + 0.2, z);
+  });
+  const curve = new THREE.CatmullRomCurve3(points);
+  // Toujours par-dessus le relief : le chemin doit rester lisible.
+  const flat = (color: number) =>
+    new THREE.MeshBasicMaterial({ color, depthTest: false, fog: false, toneMapped: false, side: THREE.DoubleSide, transparent: true });
+  const group = new THREE.Group();
+  const add = <T extends THREE.Object3D>(o: T, order: number) => {
+    o.renderOrder = order;
+    group.add(o);
+    return o;
+  };
+  add(new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 0.075, 8), flat(RED)), 1);
+  const dots = Array.from({ length: 7 }, (_, i) => {
+    const at = curve.getPointAt((i + 1) / 7);
+    const ring = add(new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), flat(RED)), 2);
+    const core = add(new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), flat(0xffffff)), 3);
+    ring.position.copy(at);
+    core.position.copy(at);
+    return core;
+  });
+  const flag = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.7, 8), flat(0x0d0d0d));
+  pole.position.y = 0.85;
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.65), flat(RED));
+  cloth.position.set(0.58, 1.38, 0);
+  pole.renderOrder = 4;
+  cloth.renderOrder = 5;
+  flag.add(pole, cloth);
+  group.add(flag);
+  return {
+    group,
+    set(progress: number) {
+      const t = Math.min(Math.max(progress, 0), 1);
+      flag.position.copy(curve.getPointAt(t));
+      dots.forEach((dot, i) => (dot.visible = (i + 1) / 7 > t + 0.001));
+    },
+  };
+}
+
+function mountain(): Model {
+  const { scene, camera } = base(34, [0, 5.5, 27], [0, 5.2, 0]);
+  const path = trail();
+  scene.add(terrain(), path.group);
+  scene.fog = new THREE.Fog(0xffc9c2, 25, 46);
   lights(scene, 1.0, 2.2);
-  return { scene, camera, update() {} };
+  return {
+    scene,
+    camera,
+    // Écran étroit : la caméra glisse vers la cime pour la garder dans le cadre.
+    frame(aspect) {
+      const narrow = aspect < 1.2;
+      camera.position.x = narrow ? -4 : 0;
+      camera.position.y = narrow ? 7.8 : 5.5;
+    },
+    update(value) {
+      path.set(value);
+    },
+  };
 }
 
 function glass(): Model {
@@ -122,32 +200,46 @@ function glass(): Model {
 }
 
 function moonTexture() {
+  const W = 1024;
+  const H = 512;
   const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 256;
+  c.width = W;
+  c.height = H;
   const g = c.getContext("2d")!;
-  const img = g.createImageData(512, 256);
-  for (let y = 0; y < 256; y++) {
-    for (let x = 0; x < 512; x++) {
-      const v = 150 + noise(x / 40, y / 40) * 70 + noise(x / 11, y / 11) * 35;
-      img.data.set([v, v, v + 3, 255], (y * 512 + x) * 4);
+  const img = g.createImageData(W, H);
+  const fbm = (x: number, y: number) =>
+    noise(x, y) * 0.5 + noise(x * 2.1, y * 2.1) * 0.25 + noise(x * 4.3, y * 4.3) * 0.15 + noise(x * 9, y * 9) * 0.1;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      // Mers sombres aux contours irréguliers, puis grain fin.
+      const sea = Math.min(Math.max((fbm(x / 130 + 7, y / 130 + 3) - 0.5) * 7, 0), 1);
+      const v = 188 + (fbm(x / 26, y / 26) - 0.5) * 90 - sea * 62;
+      img.data.set([v, v - 1, v - 4, 255], (y * W + x) * 4);
     }
   }
   g.putImageData(img, 0, 0);
-  for (let i = 0; i < 70; i++) {
-    const x = noise(i * 3.7, 1.3) * 1024 - 256;
-    const y = noise(2.9, i * 5.1) * 512 - 128;
-    const r = 3 + noise(i * 1.9, i * 2.3) ** 3 * 34;
+  for (let i = 0; i < 420; i++) {
+    const x = noise(i * 3.7, 1.3) * W * 2 - W / 2;
+    const y = noise(2.9, i * 5.1) * H * 2 - H / 2;
+    const r = 1.5 + noise(i * 1.9, i * 2.3) ** 5 * 46;
+    const hole = g.createRadialGradient(x - r * 0.25, y - r * 0.25, 0, x, y, r);
+    hole.addColorStop(0, "rgba(60,60,66,0.34)");
+    hole.addColorStop(0.75, "rgba(90,90,96,0.16)");
+    hole.addColorStop(0.9, "rgba(255,255,255,0.4)");
+    hole.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = hole;
     g.beginPath();
     g.arc(x, y, r, 0, Math.PI * 2);
-    g.fillStyle = "rgba(70,70,76,0.22)";
     g.fill();
-    g.strokeStyle = "rgba(255,255,255,0.3)";
-    g.stroke();
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
+}
+
+function moonMaterial() {
+  const map = moonTexture();
+  return new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 3, roughness: 1 });
 }
 
 function moon(): Model {
@@ -155,7 +247,7 @@ function moon(): Model {
   scene.add(new THREE.AmbientLight(0xffffff, 0.35));
   const sun = new THREE.DirectionalLight(0xffffff, 2.6);
   scene.add(sun);
-  scene.add(mesh(new THREE.SphereGeometry(1.55, 64, 48), new THREE.MeshStandardMaterial({ map: moonTexture(), roughness: 1 })));
+  scene.add(mesh(new THREE.SphereGeometry(1.55, 64, 48), moonMaterial()));
   return {
     scene,
     camera,

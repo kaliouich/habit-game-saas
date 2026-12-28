@@ -193,3 +193,10 @@ export function nextDay(date: ISODate): ISODate {
   const t = new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)) + 1));
   return `${t.getUTCFullYear()}-${pad2(t.getUTCMonth() + 1)}-${pad2(t.getUTCDate())}`;
 }
+
+/** Premier jour de la semaine contenant `date` (0 = dimanche, 1 = lundi). */
+export function weekStartOf(date: ISODate, weekStartsOn: 0 | 1): ISODate {
+  const t = new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))));
+  t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() - weekStartsOn + 7) % 7));
+  return `${t.getUTCFullYear()}-${pad2(t.getUTCMonth() + 1)}-${pad2(t.getUTCDate())}`;
+}

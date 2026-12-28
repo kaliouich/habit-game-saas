@@ -557,7 +557,8 @@
   "Planner": {
     "tabs": {
       "today": "Today",
-      "habits": "Habits"
+      "habits": "Habits",
+      "life": "My life"
     },
     "sound": "Sound",
     "yesterday": "Yesterday {score}",
@@ -575,7 +576,8 @@
       "rising": "Keep climbing.",
       "ahead": "You are ahead of yesterday.",
       "full": "A full day. Now rest.",
-      "toBeat": "{points, plural, one {# point} other {# points}} to beat yesterday."
+      "toBeat": "{points, plural, one {# point} other {# points}} to beat yesterday.",
+      "hard": "Half counts as a full day today."
     },
     "tasks": {
       "title": "{count} things",
@@ -622,6 +624,38 @@
     "year": {
       "left": "{days, plural, one {# day left} other {# days left}}",
       "chart": "Daily scores for the year"
+    },
+    "dice": "Where do I start?",
+    "hardDay": "Hard day",
+    "startWith": "Start with: {what}",
+    "nothingLeft": "Nothing left to do. Rest.",
+    "toastSummit": "You are at the summit.",
+    "summit": {
+      "title": "Your summit",
+      "progress": "{steps} of {total}",
+      "reached": "You are at the summit",
+      "placeholder": "One habit for 7 days",
+      "start": "Start",
+      "done": "Done today",
+      "undo": "Undo today",
+      "edit": "Rename",
+      "next": "New summit"
+    },
+    "wheel": {
+      "title": "Life wheel",
+      "hint": "Once a week, pull each part from 0 to 10.",
+      "lowest": "Your two lowest:",
+      "history": "Past weeks",
+      "areas": {
+        "health": "Health",
+        "mind": "Mind",
+        "money": "Money",
+        "work": "Work",
+        "home": "Home",
+        "family": "Family",
+        "love": "Love",
+        "fun": "Fun"
+      }
     }
   }
 }

@@ -557,7 +557,8 @@
   "Planner": {
     "tabs": {
       "today": "Aujourd'hui",
-      "habits": "Habitudes"
+      "habits": "Habitudes",
+      "life": "Ma vie"
     },
     "sound": "Son",
     "yesterday": "Hier {score}",
@@ -575,7 +576,8 @@
       "rising": "Continue de monter.",
       "ahead": "Tu es devant hier.",
       "full": "Journée complète. Repose-toi.",
-      "toBeat": "Encore {points, plural, one {# point} other {# points}} pour battre hier."
+      "toBeat": "Encore {points, plural, one {# point} other {# points}} pour battre hier.",
+      "hard": "Aujourd'hui, la moitié compte pour tout."
     },
     "tasks": {
       "title": "{count} choses",
@@ -622,6 +624,38 @@
     "year": {
       "left": "{days, plural, one {# jour restant} other {# jours restants}}",
       "chart": "Score de chaque jour de l'année"
+    },
+    "dice": "Par où commencer ?",
+    "hardDay": "Jour difficile",
+    "startWith": "Commence par : {what}",
+    "nothingLeft": "Plus rien à faire. Repose-toi.",
+    "toastSummit": "Tu es au sommet.",
+    "summit": {
+      "title": "Ton sommet",
+      "progress": "{steps} sur {total}",
+      "reached": "Tu es au sommet",
+      "placeholder": "Une habitude pendant 7 jours",
+      "start": "Commencer",
+      "done": "Fait aujourd'hui",
+      "undo": "Annuler aujourd'hui",
+      "edit": "Renommer",
+      "next": "Nouveau sommet"
+    },
+    "wheel": {
+      "title": "Roue de la vie",
+      "hint": "Une fois par semaine, tire chaque part de 0 à 10.",
+      "lowest": "Tes deux plus faibles :",
+      "history": "Semaines passées",
+      "areas": {
+        "health": "Santé",
+        "mind": "Tête",
+        "money": "Argent",
+        "work": "Travail",
+        "home": "Maison",
+        "family": "Famille",
+        "love": "Cœur",
+        "fun": "Loisirs"
+      }
     }
   }
 }

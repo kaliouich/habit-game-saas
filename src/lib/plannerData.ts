@@ -1,6 +1,7 @@
 import { prisma } from "./prisma";
-import { expandDateRange, isDueOn, nextDay, prevDay, todayInTz, type ISODate } from "./dates";
+import { expandDateRange, isDueOn, nextDay, prevDay, todayInTz, weekStartOf, type ISODate } from "./dates";
 import { computeDayScore, deriveLoggedDates, habitsForDay, type HabitUnit, type PlannerHabit } from "./stats";
+import { WHEEL_AREAS } from "./config";
 import { canViewMonth } from "./quotas";
 import type { ReminderHabit } from "./reminders";
 
@@ -27,6 +28,12 @@ export interface PlannerData {
   sleepMinutes: number;
   moveMinutes: number;
   focusRounds: number;
+  hardDay: boolean;
+  summit: { label: string; steps: number; doneToday: boolean } | null;
+  /** Notes de la semaine en cours (zéros tant que rien n'est saisi). */
+  wheel: number[];
+  /** Semaines passées, la plus récente d'abord. */
+  wheelHistory: { weekStart: string; scores: number[] }[];
   tasksDoneToday: number;
   tasks: PlannerTask[];
   habits: PlannerHabitRow[];
@@ -43,6 +50,7 @@ export async function getPlannerData(user: {
   plan: "FREE" | "PRO";
   timezone: string;
   dayStartHour: number;
+  weekStartsOn: number;
 }): Promise<PlannerData> {
   const day = (d: Date) => todayInTz(user.timezone, user.dayStartHour, d);
   const today = day(new Date());
@@ -54,7 +62,7 @@ export async function getPlannerData(user: {
   // Marge d'un jour : le fuseau du user peut précéder UTC.
   const fromInstant = new Date(`${prevDay(from)}T00:00:00Z`);
 
-  const [habitRows, dayLogs, tasks, shields] = await Promise.all([
+  const [habitRows, dayLogs, tasks, shields, summit, wheels] = await Promise.all([
     prisma.habit.findMany({
       where: { userId: user.id, type: "BUILD" },
       include: {
@@ -69,6 +77,8 @@ export async function getPlannerData(user: {
       orderBy: [{ position: "asc" }],
     }),
     prisma.streakShield.findMany({ where: { userId: user.id }, select: { date: true } }),
+    prisma.summit.findFirst({ where: { userId: user.id }, orderBy: { createdAt: "desc" } }),
+    prisma.wheelEntry.findMany({ where: { userId: user.id }, orderBy: { weekStart: "desc" }, take: 53 }),
   ]);
 
   const shielded = shields.map((s) => s.date);
@@ -97,6 +107,7 @@ export async function getPlannerData(user: {
       sleepMinutes: log?.sleepMinutes ?? 0,
       water: log?.water ?? 0,
       moveMinutes: log?.moveMinutes ?? 0,
+      hardDay: log?.hardDay,
       ...habitsForDay(habits, date),
     });
   };
@@ -116,6 +127,7 @@ export async function getPlannerData(user: {
   }
 
   const log = logByDay.get(today);
+  const weekStart = weekStartOf(today, user.weekStartsOn === 0 ? 0 : 1);
   const active = habits.filter((h) => !h.row.archivedAt);
   return {
     today,
@@ -123,6 +135,12 @@ export async function getPlannerData(user: {
     sleepMinutes: log?.sleepMinutes ?? 0,
     moveMinutes: log?.moveMinutes ?? 0,
     focusRounds: log?.focusRounds ?? 0,
+    hardDay: log?.hardDay ?? false,
+    summit: summit && { label: summit.label, steps: summit.days.length, doneToday: summit.days.includes(today) },
+    wheel: wheels.find((w) => w.weekStart === weekStart)?.scores ?? WHEEL_AREAS.map(() => 0),
+    wheelHistory: wheels
+      .filter((w) => w.weekStart < weekStart && canViewMonth(user.plan, w.weekStart.slice(0, 7), month))
+      .map(({ weekStart, scores }) => ({ weekStart, scores })),
     tasksDoneToday: doneByDay.get(today) ?? 0,
     tasks: plannerTasks,
     habits: active

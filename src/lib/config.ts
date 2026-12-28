@@ -135,3 +135,15 @@ export function habitUnitConfig(key: string): (typeof HABIT_UNITS)[number] {
 export const PLANNER_TARGETS = { tasks: 3, focusRounds: 4, sleepMinutes: 480, water: 8, moveMinutes: 30 } as const;
 export const PLANNER_POINTS = { tasks: 30, focus: 20, sleep: 15, habits: 15, water: 10, move: 10 } as const;
 export const FOCUS_PRESETS = [15, 25, 45] as const;
+export const SUMMIT_STEPS = 7;
+export const WHEEL_MAX = 10;
+export const WHEEL_AREAS = [
+  { key: "health", emoji: "💪" },
+  { key: "mind", emoji: "🧠" },
+  { key: "money", emoji: "💰" },
+  { key: "work", emoji: "💼" },
+  { key: "home", emoji: "🏠" },
+  { key: "family", emoji: "👪" },
+  { key: "love", emoji: "❤️" },
+  { key: "fun", emoji: "🎲" },
+] as const;

@@ -557,7 +557,8 @@
   "Planner": {
     "tabs": {
       "today": "Hoy",
-      "habits": "Hábitos"
+      "habits": "Hábitos",
+      "life": "Mi vida"
     },
     "sound": "Sonido",
     "yesterday": "Ayer {score}",
@@ -575,7 +576,8 @@
       "rising": "Sigue subiendo.",
       "ahead": "Vas por delante de ayer.",
       "full": "Día completo. Ahora descansa.",
-      "toBeat": "{points, plural, one {# punto} other {# puntos}} para superar a ayer."
+      "toBeat": "{points, plural, one {# punto} other {# puntos}} para superar a ayer.",
+      "hard": "Hoy la mitad cuenta como todo."
     },
     "tasks": {
       "title": "{count} cosas",
@@ -622,6 +624,38 @@
     "year": {
       "left": "{days, plural, one {Queda # día} other {Quedan # días}}",
       "chart": "Puntuación de cada día del año"
+    },
+    "dice": "¿Por dónde empiezo?",
+    "hardDay": "Día difícil",
+    "startWith": "Empieza por: {what}",
+    "nothingLeft": "No queda nada. Descansa.",
+    "toastSummit": "Estás en la cima.",
+    "summit": {
+      "title": "Tu cima",
+      "progress": "{steps} de {total}",
+      "reached": "Estás en la cima",
+      "placeholder": "Un hábito durante 7 días",
+      "start": "Empezar",
+      "done": "Hecho hoy",
+      "undo": "Deshacer hoy",
+      "edit": "Renombrar",
+      "next": "Nueva cima"
+    },
+    "wheel": {
+      "title": "Rueda de la vida",
+      "hint": "Una vez por semana, estira cada parte de 0 a 10.",
+      "lowest": "Las dos más bajas:",
+      "history": "Semanas pasadas",
+      "areas": {
+        "health": "Salud",
+        "mind": "Mente",
+        "money": "Dinero",
+        "work": "Trabajo",
+        "home": "Casa",
+        "family": "Familia",
+        "love": "Amor",
+        "fun": "Ocio"
+      }
     }
   }
 }

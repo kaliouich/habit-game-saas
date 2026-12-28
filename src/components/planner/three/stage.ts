@@ -27,6 +27,8 @@ export interface Model {
   /** Champ vertical à garder ; élargi si le canvas est plus haut que large,
    *  pour que l'objet ne soit pas rogné sur les côtés. */
   fit?: number;
+  /** Recadrage selon le rapport largeur / hauteur. */
+  frame?(aspect: number): void;
 }
 
 export function draw(model: Model, canvas: HTMLCanvasElement) {
@@ -45,6 +47,7 @@ export function draw(model: Model, canvas: HTMLCanvasElement) {
     const half = Math.tan(THREE.MathUtils.degToRad(model.fit / 2));
     model.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(half / Math.min(1, w / h)));
   }
+  model.frame?.(w / h);
   model.camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
   renderer.render(model.scene, model.camera);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { weekStartOf } from "./dates";
 import { computeDayScore, habitsForDay, type DayScoreInput } from "./stats";
 
 const empty: DayScoreInput = {
@@ -43,5 +44,21 @@ describe("habitsForDay", () => {
   it("compte prévu et fait, sans les pauses", () => {
     expect(habitsForDay([h], "2027-01-03")).toEqual({ habitsDue: 1, habitsDone: 1, hasHabits: true });
     expect(habitsForDay([{ ...h, pausedDates: new Set(["2027-01-04"]) }], "2027-01-04").habitsDue).toBe(0);
+  });
+});
+
+describe("jour difficile", () => {
+  it("double le total, plafonné à 100", () => {
+    expect(computeDayScore({ ...empty, water: 8, hardDay: true })).toBe(20);
+    expect(computeDayScore({ ...full, habitsDone: 0, hardDay: true })).toBe(100);
+    expect(computeDayScore({ ...empty, hardDay: true })).toBe(0);
+  });
+});
+
+describe("weekStartOf", () => {
+  it("remonte au premier jour de la semaine, à travers les années", () => {
+    expect(weekStartOf("2027-01-01", 1)).toBe("2026-12-28");
+    expect(weekStartOf("2027-01-03", 0)).toBe("2027-01-03");
+    expect(weekStartOf("2027-01-03", 1)).toBe("2026-12-28");
   });
 });

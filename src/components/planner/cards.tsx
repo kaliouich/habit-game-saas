@@ -12,9 +12,9 @@ import styles from "./planner.module.css";
 
 type Commit = (change: Change) => void;
 
-function Card({ title, note, wide, children }: { title: string; note?: ReactNode; wide?: boolean; children: ReactNode }) {
+function Card({ id, title, note, wide, children }: { id: string; title: string; note?: ReactNode; wide?: boolean; children: ReactNode }) {
   return (
-    <section className={wide ? `${styles.card} ${styles.wide}` : styles.card}>
+    <section data-card={id} className={wide ? `${styles.card} ${styles.wide}` : styles.card}>
       <header>
         <h2>{title}</h2>
         <span>{note}</span>
@@ -33,6 +33,7 @@ export function TasksCard({ tasks, commit }: { tasks: PlannerTask[]; commit: Com
 
   return (
     <Card
+      id="tasks"
       wide
       title={t("title", { count: PLANNER_TARGETS.tasks })}
       note={
@@ -117,10 +118,14 @@ export function WaterCard({ water, commit }: { water: number; commit: Commit }) 
   const [preview, setPreview] = useState<number | null>(null);
   const live = useRef<number | null>(null);
   const shown = preview ?? water;
-  const set = (value: number) => commit({ type: "water", value: clamp(value, 0, 30) });
+  const [burst, setBurst] = useState(0);
+  const set = (value: number) => {
+    if (value > water) setBurst((n) => n + 1);
+    commit({ type: "water", value: clamp(value, 0, 30) });
+  };
 
   return (
-    <Card title={t("title")} note={t("of", { value: shown, target })}>
+    <Card id="water" title={t("title")} note={t("of", { value: shown, target })}>
       <DragArea
         className={styles.object}
         role="slider"
@@ -147,6 +152,14 @@ export function WaterCard({ water, commit }: { water: number; commit: Commit }) 
           }}
       >
         <Object3D kind="glass" value={shown / target} />
+        {burst > 0 && (
+          <span key={burst} className={styles.splash} aria-hidden>
+            <b dir="ltr">+1</b>
+            {Array.from({ length: 9 }, (_, i) => (
+              <i key={i} style={{ left: `${30 + ((i * 17) % 42)}%`, animationDelay: `${(i % 4) * 0.06}s`, width: 5 + (i % 3) * 3, height: 5 + (i % 3) * 3 }} />
+            ))}
+          </span>
+        )}
       </DragArea>
       <div className={styles.steps}>
         <button type="button" aria-label={t("less")} onClick={() => set(water - 1)}>−</button>
@@ -179,7 +192,7 @@ export function SleepCard({ minutes, commit }: { minutes: number; commit: Commit
   const set = (value: number) => commit({ type: "sleepMinutes", value: clamp(value, 0, 960) });
 
   return (
-    <Card title={t("title")} note={t("goal", { hours: target / 60 })}>
+    <Card id="sleep" title={t("title")} note={t("goal", { hours: target / 60 })}>
       <DragArea
         className={`${styles.object} ${styles.dial}`}
         dir="ltr"
@@ -232,7 +245,7 @@ export function MoveCard({ minutes, commit }: { minutes: number; commit: Commit 
   const set = (value: number) => commit({ type: "moveMinutes", value: clamp(value, 0, 600) });
 
   return (
-    <Card title={t("title")} note={t("of", { value: minutes, target })}>
+    <Card id="move" title={t("title")} note={t("of", { value: minutes, target })}>
       <p className={styles.line}>{t("lift")}</p>
       <DragArea
         className={`${styles.object} ${styles.draggable}`}
@@ -306,7 +319,7 @@ export function FocusCard({ rounds, commit, muted }: { rounds: number; commit: C
 
   const target = PLANNER_TARGETS.focusRounds;
   return (
-    <Card title={t("title")} note={t("of", { value: rounds, target })}>
+    <Card id="focus" title={t("title")} note={t("of", { value: rounds, target })}>
       <button
         type="button"
         className={`${styles.object} ${styles.press}`}
@@ -349,7 +362,7 @@ export function FocusCard({ rounds, commit, muted }: { rounds: number; commit: C
 export function HabitsCard({ habits, hasHabits, commit }: { habits: PlannerHabitRow[]; hasHabits: boolean; commit: Commit }) {
   const t = useTranslations("Planner.habits");
   return (
-    <Card title={t("title")} note={<Link href="/app?view=grid">{t("edit")}</Link>}>
+    <Card id="habits" title={t("title")} note={<Link href="/app?view=grid">{t("edit")}</Link>}>
       <ul className={`${styles.checks} ${styles.scroll}`}>
         {habits.map((h) => (
           <li key={h.id}>

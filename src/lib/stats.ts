@@ -576,6 +576,8 @@ export interface DayScoreInput {
   hasHabits: boolean;
   water: number;
   moveMinutes: number;
+  /** Jour difficile : la moitié du travail vaut une journée entière. */
+  hardDay?: boolean;
 }
 
 /** Chaque part = min(fait / objectif, 1) × points. Un jour de repos (aucune
@@ -588,14 +590,14 @@ export function computeDayScore(d: DayScoreInput): number {
     d.tasksDone > 0 || d.focusRounds > 0 || d.sleepMinutes > 0 || d.habitsDone > 0 || d.water > 0 || d.moveMinutes > 0;
   // Sans aucune action, un jour de repos vaut 0 et non 15 : rien n'a été joué.
   if (!active) return 0;
-  return Math.round(
+  const total =
     part(d.tasksDone, PLANNER_TARGETS.tasks) * PLANNER_POINTS.tasks +
       part(d.focusRounds, PLANNER_TARGETS.focusRounds) * PLANNER_POINTS.focus +
       part(d.sleepMinutes, PLANNER_TARGETS.sleepMinutes) * PLANNER_POINTS.sleep +
       habits * PLANNER_POINTS.habits +
       part(d.water, PLANNER_TARGETS.water) * PLANNER_POINTS.water +
-      part(d.moveMinutes, PLANNER_TARGETS.moveMinutes) * PLANNER_POINTS.move,
-  );
+      part(d.moveMinutes, PLANNER_TARGETS.moveMinutes) * PLANNER_POINTS.move;
+  return Math.round(d.hardDay ? Math.min(total * 2, 100) : total);
 }
 
 export interface PlannerHabit {

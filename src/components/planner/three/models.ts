@@ -3,7 +3,17 @@ import type { Model } from "./stage";
 
 export type ModelKind = "mountain" | "glass" | "moon" | "button" | "kettlebell";
 
-const RED = 0xe4002b;
+/** Couleur d'une variable du thème, ou la valeur d'origine. */
+function css(name: string, fallback: number) {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return /^#[0-9a-f]{6}$/i.test(v) ? parseInt(v.slice(1), 16) : fallback;
+}
+const red = () => css("--check", 0xe4002b);
+/** Relief teinté par le fond du thème ; bleu glacier sans thème. */
+function tint(fallback: number, toward: number, amount: number) {
+  const ground = css("--ground", -1);
+  return ground < 0 ? new THREE.Color(fallback) : new THREE.Color(ground).lerp(new THREE.Color(toward), amount);
+}
 
 function base(fov: number, position: [number, number, number], lookAt: [number, number, number]) {
   const scene = new THREE.Scene();
@@ -84,10 +94,10 @@ function terrain() {
   const p = geometry.attributes.position;
   const n = geometry.attributes.normal;
   const colors = new Float32Array(p.count * 3);
-  const snow = new THREE.Color(0xf4f9fd);
-  const shade = new THREE.Color(0xc9dceb);
-  const rock = new THREE.Color(0x2a4260);
-  const dark = new THREE.Color(0x132a42);
+  const snow = tint(0xf4f9fd, 0xffffff, 0.82);
+  const shade = tint(0xc9dceb, 0xffffff, 0.55);
+  const rock = tint(0x2a4260, 0x000000, 0.35);
+  const dark = tint(0x132a42, 0x000000, 0.6);
   for (let i = 0; i < p.count; i += 3) {
     const x = p.getX(i);
     const y = p.getY(i);
@@ -128,10 +138,10 @@ function trail() {
     group.add(o);
     return o;
   };
-  add(new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 0.075, 8), flat(RED)), 1);
+  add(new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 0.075, 8), flat(red())), 1);
   const dots = Array.from({ length: 7 }, (_, i) => {
     const at = curve.getPointAt((i + 1) / 7);
-    const ring = add(new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), flat(RED)), 2);
+    const ring = add(new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), flat(red())), 2);
     const core = add(new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), flat(0xffffff)), 3);
     ring.position.copy(at);
     core.position.copy(at);
@@ -140,7 +150,7 @@ function trail() {
   const flag = new THREE.Group();
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.7, 8), flat(0x0d0d0d));
   pole.position.y = 0.85;
-  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.65), flat(RED));
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.65), flat(red()));
   cloth.position.set(0.58, 1.38, 0);
   pole.renderOrder = 4;
   cloth.renderOrder = 5;
@@ -160,7 +170,7 @@ function mountain(): Model {
   const { scene, camera } = base(34, [0, 5.5, 27], [0, 5.2, 0]);
   const path = trail();
   scene.add(terrain(), path.group);
-  scene.fog = new THREE.Fog(0xcfe2ef, 25, 46);
+  scene.fog = new THREE.Fog(tint(0xcfe2ef, 0xffffff, 0.35), 25, 46);
   lights(scene, 1.0, 2.2);
   let shift = 0;
   let home = { x: 0, y: 5.5 };
@@ -317,8 +327,8 @@ function button(): Model {
   ring.rotation.x = Math.PI / 2;
   scene.add(ring);
   const cap = new THREE.Group();
-  cap.add(mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.5, 64), glossy(RED), 0.2));
-  const dome = mesh(new THREE.SphereGeometry(1.15, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2), glossy(RED), 0.45);
+  cap.add(mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.5, 64), glossy(red()), 0.2));
+  const dome = mesh(new THREE.SphereGeometry(1.15, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2), glossy(red()), 0.45);
   dome.scale.y = 0.32;
   cap.add(dome);
   scene.add(cap);
@@ -339,7 +349,7 @@ function kettlebell(): Model {
   const { scene, camera } = base(30, [0, 0.6, 8], [0, 0.15, 0]);
   lights(scene, 0.5, 1.2);
   const steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, metalness: 1, roughness: 0.28 });
-  scene.add(mesh(new THREE.SphereGeometry(1.3, 64, 48), glossy(RED), -0.25));
+  scene.add(mesh(new THREE.SphereGeometry(1.3, 64, 48), glossy(red()), -0.25));
   scene.add(mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.25, 48), new THREE.MeshStandardMaterial({ color: 0x1c1c1e }), -1.45));
   scene.add(mesh(new THREE.TorusGeometry(0.82, 0.19, 20, 64, Math.PI), steel, 1.05));
   for (const x of [-0.82, 0.82]) {
@@ -365,7 +375,7 @@ function kettlebell(): Model {
       const g = canvas.getContext("2d")!;
       g.fillStyle = "#fff";
       g.fillRect(0, 0, 256, 256);
-      g.fillStyle = "#e4002b";
+      g.fillStyle = `#${red().toString(16).padStart(6, "0")}`;
       g.font = "700 120px system-ui, sans-serif";
       g.textAlign = "center";
       g.textBaseline = "middle";

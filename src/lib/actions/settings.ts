@@ -20,7 +20,7 @@ export async function setBoardSkin(input: unknown): Promise<{ ok: boolean; error
   }
 
   await prisma.user.update({ where: { id: user.id }, data: { boardSkin: skin } });
-  revalidatePath("/app");
+  revalidatePath("/app", "layout");
   return { ok: true };
 }
 

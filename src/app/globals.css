@@ -5286,5 +5286,16 @@ body { background: var(--sky) no-repeat, var(--bg); min-height: 100vh; }
   .marketing .marketingheader { padding-inline: max(32px, calc((100% - 1100px) / 2 + 32px)); }
 }
 
-/* Thème Pro : le fond de la palette remplace le ciel du tableau. */
-.dashboard[style*="--ground"] { background: var(--ground); }
+/* Thème Pro : la couleur de la palette entoure la page. Les pages de texte
+   gardent une feuille claire au centre, pour que leurs titres restent lisibles. */
+@media screen {
+  :root:has(.dashboard[style*="--ground"]) body { background: var(--ground); }
+  .dashboard[style*="--ground"] { background: var(--ground); }
+  body:has(:is(.billingpage, .journalpage, .insightspage, .report, .onboardwizard)) { background: var(--ground, var(--bg)); }
+  :is(.billingpage, .journalpage, .insightspage, .report, .onboardwizard) {
+    background: var(--sunk);
+    box-shadow: 0 0 0 100vmax var(--ground, var(--sunk));
+    clip-path: inset(0 -100vmax);
+    min-height: 100vh;
+  }
+}

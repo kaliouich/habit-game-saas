@@ -19,15 +19,15 @@ export const PLAN_LIMITS = {
  * La coche porte une marque blanche : garder au moins 3:1 avec le blanc.
  */
 export const BOARD_SKINS = [
-  { key: "midnight", label: "Glacier", ground: null, check: "#e4002b", accent: "#0b1a2a", sunk: null, line: null, tier: "free" },
-  { key: "graphite", label: "Graphite", ground: "#d9dbde", check: "#d7141f", accent: "#17181b", sunk: "#f0f1f2", line: "#d6d8dc", tier: "pro" },
-  { key: "vermilion", label: "Vermilion", ground: "#12352c", check: "#d93a1c", accent: "#12352c", sunk: "#f6f1e4", line: "#e4dccb", tier: "pro" },
-  { key: "blush", label: "Blush", ground: "#f6b8cc", check: "#2a7d14", accent: "#54071f", sunk: "#fdeef3", line: "#f0cfda", tier: "pro" },
-  { key: "mango", label: "Mango", ground: "#ee4b12", check: "#0b5b40", accent: "#a8320a", sunk: "#f8f0df", line: "#ecdfc2", tier: "pro" },
-  { key: "lavender", label: "Lavender", ground: "#7a5450", check: "#7c55b8", accent: "#3d2527", sunk: "#f3ecf7", line: "#e2d5ea", tier: "pro" },
-  { key: "gold", label: "Gold", ground: "#4f3b22", check: "#99630c", accent: "#3a2a14", sunk: "#f8f0de", line: "#ecdcb8", tier: "pro" },
-  { key: "night", label: "Night", ground: "#101a36", check: "#e0203a", accent: "#101a36", sunk: "#edf0f8", line: "#d3daec", tier: "pro" },
-  { key: "pine", label: "Pine", ground: "#0d3b3a", check: "#d63f1e", accent: "#0d3b3a", sunk: "#eaf3f0", line: "#c9ded8", tier: "pro" },
+  { key: "midnight", label: "Glacier", ground: null, on: null, check: "#e4002b", accent: "#0b1a2a", sunk: null, line: null, tier: "free" },
+  { key: "graphite", label: "Graphite", ground: "#d9dbde", on: "#17181b", check: "#d7141f", accent: "#17181b", sunk: "#f0f1f2", line: "#d6d8dc", tier: "pro" },
+  { key: "vermilion", label: "Vermilion", ground: "#12352c", on: "#f6f1e4", check: "#d93a1c", accent: "#12352c", sunk: "#f6f1e4", line: "#e4dccb", tier: "pro" },
+  { key: "blush", label: "Blush", ground: "#f6b8cc", on: "#54071f", check: "#2a7d14", accent: "#54071f", sunk: "#fdeef3", line: "#f0cfda", tier: "pro" },
+  { key: "mango", label: "Mango", ground: "#ee4b12", on: "#ffffff", check: "#0b5b40", accent: "#a8320a", sunk: "#f8f0df", line: "#ecdfc2", tier: "pro" },
+  { key: "lavender", label: "Lavender", ground: "#7a5450", on: "#f8eefa", check: "#7c55b8", accent: "#3d2527", sunk: "#f3ecf7", line: "#e2d5ea", tier: "pro" },
+  { key: "gold", label: "Gold", ground: "#4f3b22", on: "#f8f0de", check: "#99630c", accent: "#3a2a14", sunk: "#f8f0de", line: "#ecdcb8", tier: "pro" },
+  { key: "night", label: "Night", ground: "#101a36", on: "#f6efe6", check: "#e0203a", accent: "#101a36", sunk: "#edf0f8", line: "#d3daec", tier: "pro" },
+  { key: "pine", label: "Pine", ground: "#0d3b3a", on: "#f6f1e4", check: "#d63f1e", accent: "#0d3b3a", sunk: "#eaf3f0", line: "#c9ded8", tier: "pro" },
 ] as const;
 
 export type BoardSkinKey = (typeof BOARD_SKINS)[number]["key"];
@@ -48,8 +48,26 @@ export function boardSkinVars(key: BoardSkinKey): Record<string, string> {
   return {
     "--check": s.check,
     "--accent": s.accent,
+    "--planner-ink": s.accent,
     ...(s.ground && { "--ground": s.ground, "--sunk": s.sunk, "--grid-line": s.line }),
   };
+}
+
+/** Habille toute la partie connectée ; vide pour le thème gratuit. */
+export function boardThemeCss(key: BoardSkinKey): string {
+  const s = BOARD_SKINS.find((x) => x.key === key);
+  if (!s?.ground) return "";
+  const vars = {
+    "--ground": s.ground,
+    "--on-ground": s.on,
+    "--check": s.check,
+    "--brand": s.check,
+    "--accent": s.accent,
+    "--planner-ink": s.accent,
+    "--sunk": s.sunk,
+    "--grid-line": s.line,
+  };
+  return `:root{${Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(";")}}`;
 }
 
 export function resolveBoardSkin(stored: string, plan: "FREE" | "PRO"): BoardSkinKey {

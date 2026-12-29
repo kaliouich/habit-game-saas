@@ -1,8 +1,9 @@
-/* Planner : rouge, noir, blanc. Indépendant des thèmes du tableau de bord. */
+/* Planner : suit le thème Pro choisi (variables posées par app/layout.tsx). */
 .planner {
   position: relative;
-  --red: #e4002b;
-  --ink: #0b1a2a;
+  --red: var(--check);
+  --ink: var(--planner-ink, #0b1a2a);
+  --on-sky: var(--on-ground, var(--ink));
   --soft: #4a596b;
   --pill: #eef3f7;
   min-height: 100dvh;
@@ -11,7 +12,7 @@
   gap: 12px;
   padding: 0 16px 16px;
   padding-bottom: max(16px, env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, #d6e8f3 0%, #e4f0f7 45%, #eef5fa 100%);
+  background: linear-gradient(180deg, var(--ground, #d6e8f3) 0%, var(--ground, #e4f0f7) 45%, var(--ground, #eef5fa) 100%);
   color: var(--ink);
   font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: clip;
@@ -50,7 +51,7 @@
 .hero > * { position: absolute; }
 .rays {
   inset: 0;
-  background: repeating-conic-gradient(from 0deg at 50% 45%, rgb(228 0 43 / 0.09) 0 5deg, transparent 5deg 12deg);
+  background: repeating-conic-gradient(from 0deg at 50% 45%, color-mix(in srgb, var(--red) 9%, transparent) 0 5deg, transparent 5deg 12deg);
   -webkit-mask-image: radial-gradient(closest-side at 50% 45%, #000 20%, transparent);
   mask-image: radial-gradient(closest-side at 50% 45%, #000 20%, transparent);
   opacity: calc(0.25 + var(--score) * 0.75);
@@ -69,13 +70,13 @@
 .sun {
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 35% 30%, #ff5a6e, var(--red) 70%);
-  box-shadow: 0 0 60px 20px rgb(255 40 70 / 0.35);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--red), #fff 35%), var(--red) 70%);
+  box-shadow: 0 0 60px 20px color-mix(in srgb, var(--red) 35%, transparent);
   color: #fff;
   font-size: clamp(48px, 9vh, 96px);
   font-weight: 900;
 }
-.ghost { z-index: 1; border: 3px dashed rgb(228 0 43 / 0.55); }
+.ghost { z-index: 1; border: 3px dashed color-mix(in srgb, var(--red) 55%, transparent); }
 .ghost span {
   position: absolute;
   top: 40%;
@@ -290,4 +291,13 @@
 @media (prefers-reduced-motion: reduce) {
   .planner *, .planner[data-full="true"] .rays { animation: none; transition: none; }
   .confetti { display: none; }
+}
+
+/* Ce qui est posé directement sur le ciel suit la couleur lisible du thème. */
+.brand, .headline, .headline p, .headline p:first-child, .summit h2, .summit .link, .tools > button { color: var(--on-sky); }
+.actions button { color: var(--ink); }
+.actions [aria-pressed="true"] { color: #fff; }
+/* Téléphone : le sommet est une carte blanche, pas du texte sur le ciel. */
+@media (max-width: 640px) {
+  .summit h2, .summit .link { color: var(--ink); }
 }

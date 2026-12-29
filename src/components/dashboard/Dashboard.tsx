@@ -1,4 +1,5 @@
-import type { CardLook } from "@/lib/config";
+import type { CSSProperties } from "react";
+import { boardSkinVars, type CardLook } from "@/lib/config";
 import { getTranslations } from "next-intl/server";
 import type { HabitUnit, MonthStats, QuitStreak } from "@/lib/stats";
 import { isDueOn, type ISODate, type MonthKey } from "@/lib/dates";
@@ -105,7 +106,7 @@ export async function Dashboard({
   const showAds = plan === "FREE";
 
   return (
-    <div className={buildHabits.length > 0 ? "dashboard" : "dashboard dashboard--lean"} data-skin={boardSkin}>
+    <div className={buildHabits.length > 0 ? "dashboard" : "dashboard dashboard--lean"} data-skin={boardSkin} style={boardSkinVars(boardSkin) as CSSProperties}>
       <AdBanner showAds={showAds} slot="0000000000" />
 
       <HabitReminderSync habits={habits} />

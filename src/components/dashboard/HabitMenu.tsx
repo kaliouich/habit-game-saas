@@ -287,7 +287,7 @@ export function HabitMenu({ habitId, name, emoji, type, goal, tags, plan, today,
           </form>,
           // Cible dédiée dans .dashboard (voir Dashboard.tsx) plutôt que
           // document.body : hérite le thème --bg/--cell/… posé sur
-          // .dashboard[data-skin], que document.body n'a pas. Repli
+          // .dashboard, que document.body n'a pas. Repli
           // défensif si jamais rendu hors de ce contexte.
           document.getElementById("habitmenu-portal") ?? document.body,
         )}

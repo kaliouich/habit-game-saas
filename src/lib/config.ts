@@ -14,19 +14,20 @@ export const PLAN_LIMITS = {
  * les valeurs déjà stockées côté user (resolveBoardSkin retombe dessus de
  * toute façon pour toute clé inconnue, donc aucune migration n'est requise).
  *
- * Les valeurs doivent rester synchro avec les blocs .dashboard[data-skin=…]
- * de globals.css — ici ce sont les pastilles du picker, là-bas le rendu réel.
+ * Palettes tirées des réalisations du skill « hero mockups » : fond (ground),
+ * coche, encre d'accent, puis les teintes claires des cases et des filets.
+ * La coche porte une marque blanche : garder au moins 3:1 avec le blanc.
  */
 export const BOARD_SKINS = [
-  // ── Gratuit : imposé à tout le monde sur le plan Free ──
-  { key: "midnight", label: "Summit", check: "#e4002b", accent: "#0d0d0d", tier: "free" },
-
-  // ── Pro ──
-  { key: "aurora", label: "Aurora", check: "#007a66", accent: "#1b62a8", tier: "pro" },
-  { key: "ember", label: "Ember", check: "#a14f00", accent: "#c4001f", tier: "pro" },
-  { key: "orchid", label: "Orchid", check: "#7c3aad", accent: "#b4246e", tier: "pro" },
-  { key: "lime", label: "Lime", check: "#2c741c", accent: "#007a66", tier: "pro" },
-  { key: "crimson", label: "Cobalt", check: "#1d3a8a", accent: "#c4001f", tier: "pro" },
+  { key: "midnight", label: "Glacier", ground: null, check: "#e4002b", accent: "#0b1a2a", sunk: null, line: null, tier: "free" },
+  { key: "graphite", label: "Graphite", ground: "#d9dbde", check: "#d7141f", accent: "#17181b", sunk: "#f0f1f2", line: "#d6d8dc", tier: "pro" },
+  { key: "vermilion", label: "Vermilion", ground: "#12352c", check: "#d93a1c", accent: "#12352c", sunk: "#f6f1e4", line: "#e4dccb", tier: "pro" },
+  { key: "blush", label: "Blush", ground: "#f6b8cc", check: "#2a7d14", accent: "#54071f", sunk: "#fdeef3", line: "#f0cfda", tier: "pro" },
+  { key: "mango", label: "Mango", ground: "#ee4b12", check: "#0b5b40", accent: "#a8320a", sunk: "#f8f0df", line: "#ecdfc2", tier: "pro" },
+  { key: "lavender", label: "Lavender", ground: "#7a5450", check: "#7c55b8", accent: "#3d2527", sunk: "#f3ecf7", line: "#e2d5ea", tier: "pro" },
+  { key: "gold", label: "Gold", ground: "#4f3b22", check: "#99630c", accent: "#3a2a14", sunk: "#f8f0de", line: "#ecdcb8", tier: "pro" },
+  { key: "night", label: "Night", ground: "#101a36", check: "#e0203a", accent: "#101a36", sunk: "#edf0f8", line: "#d3daec", tier: "pro" },
+  { key: "pine", label: "Pine", ground: "#0d3b3a", check: "#d63f1e", accent: "#0d3b3a", sunk: "#eaf3f0", line: "#c9ded8", tier: "pro" },
 ] as const;
 
 export type BoardSkinKey = (typeof BOARD_SKINS)[number]["key"];
@@ -41,6 +42,16 @@ export const DEFAULT_BOARD_SKIN: BoardSkinKey = "midnight";
  *  - utilisateur Pro repassé en Free → on force le thème gratuit sans toucher
  *    à sa préférence, qu'il retrouvera s'il se réabonne.
  */
+/** Variables CSS d'un thème ; le thème gratuit garde le ciel du site. */
+export function boardSkinVars(key: BoardSkinKey): Record<string, string> {
+  const s = BOARD_SKINS.find((x) => x.key === key) ?? BOARD_SKINS[0];
+  return {
+    "--check": s.check,
+    "--accent": s.accent,
+    ...(s.ground && { "--ground": s.ground, "--sunk": s.sunk, "--grid-line": s.line }),
+  };
+}
+
 export function resolveBoardSkin(stored: string, plan: "FREE" | "PRO"): BoardSkinKey {
   const skin = BOARD_SKINS.find((s) => s.key === stored);
   if (!skin) return DEFAULT_BOARD_SKIN;

@@ -37,7 +37,7 @@ export function BoardSkinPicker({ current, plan }: BoardSkinPickerProps) {
               className={`skinpicker__swatch${current === skin.key ? " skinpicker__swatch--active" : ""}${
                 locked ? " skinpicker__swatch--locked" : ""
               }`}
-              style={{ background: skin.check }}
+              style={{ background: `linear-gradient(135deg, ${skin.ground ?? "#d6e8f3"} 50%, ${skin.check} 50%)` }}
               aria-pressed={current === skin.key}
               title={locked ? t("proSuffix", { label: skin.label }) : skin.label}
               aria-label={locked ? t("requiresPro", { label: skin.label }) : t("useSkin", { label: skin.label })}

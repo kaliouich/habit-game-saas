@@ -28,15 +28,6 @@
   color-scheme: light;
 }
 
-/* Thèmes du tableau : seules la coche et l'accent changent. Toutes les valeurs
-   tiennent un texte blanc. Doit rester synchro avec BOARD_SKINS (config.ts). */
-.dashboard[data-skin="midnight"] { --check: #e4002b; --accent: #0d0d0d; }
-.dashboard[data-skin="aurora"] { --check: #007a66; --accent: #1b62a8; }
-.dashboard[data-skin="ember"] { --check: #a14f00; --accent: #c4001f; }
-.dashboard[data-skin="orchid"] { --check: #7c3aad; --accent: #b4246e; }
-.dashboard[data-skin="lime"] { --check: #2c741c; --accent: #007a66; }
-.dashboard[data-skin="crimson"] { --check: #1d3a8a; --accent: #c4001f; }
-
 /* ─── Reset & base ───────────────────────────────────────────────────────── */
 *,
 *::before,
@@ -5294,3 +5285,6 @@ body { background: var(--sky) no-repeat, var(--bg); min-height: 100vh; }
 @media (min-width: 801px) {
   .marketing .marketingheader { padding-inline: max(32px, calc((100% - 1100px) / 2 + 32px)); }
 }
+
+/* Thème Pro : le fond de la palette remplace le ciel du tableau. */
+.dashboard[style*="--ground"] { background: var(--ground); }

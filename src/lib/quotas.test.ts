@@ -65,13 +65,13 @@ describe("maxHabits", () => {
 describe("resolveBoardSkin (Sprint 7)", () => {
   it("le plan Free est forcé sur le thème gratuit, quel que soit le choix stocké", () => {
     expect(resolveBoardSkin("violet", "FREE")).toBe("midnight");
-    expect(resolveBoardSkin("aurora", "FREE")).toBe("midnight");
+    expect(resolveBoardSkin("graphite", "FREE")).toBe("midnight");
     expect(resolveBoardSkin("midnight", "FREE")).toBe("midnight");
   });
 
   it("le plan Pro garde son thème", () => {
-    expect(resolveBoardSkin("crimson", "PRO")).toBe("crimson");
-    expect(resolveBoardSkin("ember", "PRO")).toBe("ember");
+    expect(resolveBoardSkin("pine", "PRO")).toBe("pine");
+    expect(resolveBoardSkin("gold", "PRO")).toBe("gold");
   });
 
   // Garde-fou : renommer une clé dans BOARD_SKINS sans mettre à jour le reste

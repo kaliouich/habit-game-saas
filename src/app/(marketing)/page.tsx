@@ -68,17 +68,21 @@ export default async function LandingPage() {
               </span>
             </a>
           )}
-          <p className="hero__note">
-            <span>{t("hero.note1")}</span>
-            <span>{t("hero.note2")}</span>
-            <span>{t("hero.note3")}</span>
-          </p>
         </div>
-        <picture className="hero__shot">
-          <source media="(max-width: 700px)" srcSet={`/landing/planner-${shot}-mobile.jpg`} width={780} height={1500} />
-          <img src={`/landing/planner-${shot}.jpg`} alt={t("hero.shotAlt")} width={1600} height={1000} fetchPriority="high" />
-        </picture>
+        <p className="hero__note">
+          <span>{t("hero.note1")}</span>
+          <span>{t("hero.note2")}</span>
+          <span>{t("hero.note3")}</span>
+        </p>
+        {/* Décor : le soleil (score d'exemple) et la montagne du planner. */}
+        <div className="hero__sun" aria-hidden="true">82</div>
+        <img className="hero__mountain" src="/landing/mountain.webp" alt="" width={2400} height={831} fetchPriority="high" />
       </section>
+
+      <picture className="heroshot">
+        <source media="(max-width: 700px)" srcSet={`/landing/planner-${shot}-mobile.jpg`} width={780} height={1500} />
+        <img src={`/landing/planner-${shot}.jpg`} alt={t("hero.shotAlt")} width={1600} height={1000} />
+      </picture>
 
       <section className="boarddemo">
         <div>

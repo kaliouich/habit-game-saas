@@ -2774,36 +2774,54 @@ select {
   color: var(--m-paper);
 }
 
-/* ─── Hero ────────────────────────────────────────────────────────────────── */
-.hero {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 48px 32px 70px;
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 48px;
-  align-items: center;
+/* ─── Hero « Glacier » : bleu pâle, montagne du planner, soleil rouge ────── */
+.marketing {
+  --bg: #eef5fa;
+  --sky: linear-gradient(180deg, #d6e8f3 0, #d6e8f3 760px, #eef5fa 1300px);
+  --fg: #0b1a2a;
+  --ink-2: #253446;
+  --muted: #4a596b;
+  --grid-line: #c3d8e6;
+  --sunk: #eef3f7;
+  --shadow: 0 6px 20px rgb(11 26 42 / 0.08);
+}
+body:has(.marketing) { background: #eef5fa; }
+
+.marketing .marketingheader {
+  max-width: none;
+  background: color-mix(in srgb, #d6e8f3 90%, transparent);
+  border-bottom: none;
 }
 
-.hero__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--m-gold);
-  margin-bottom: 18px;
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 800px;
+}
+
+.hero__text {
+  position: relative;
+  z-index: 2;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 36px 32px 0;
 }
 
 .hero__title {
   font-family: var(--font-display), system-ui, sans-serif;
-  font-size: 46px;
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-size: clamp(38px, 7.8vw, 100px);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
   color: var(--m-paper);
+  max-width: 8.6em;
+}
+
+/* Retour à la ligne avant la partie rouge ; le point final reste collé à elle. */
+.hero__title em::before {
+  content: "\A";
+  white-space: pre;
 }
 
 .hero__title em {
@@ -2813,23 +2831,25 @@ select {
 
 .hero__subtitle {
   color: var(--m-paper-2);
-  font-size: 16px;
-  line-height: 1.6;
-  margin-top: 16px;
-  max-width: 460px;
+  font-size: 17px;
+  line-height: 1.55;
+  margin-top: 18px;
+  max-width: 440px;
 }
 
 .hero__ctas {
   display: flex;
-  gap: 12px;
-  margin-top: 28px;
+  align-items: center;
+  gap: 18px;
+  margin-top: 26px;
   flex-wrap: wrap;
 }
 
 .btn--hero {
   width: auto;
-  padding: 13px 24px;
-  font-weight: 700;
+  padding: 14px 28px;
+  font-weight: 800;
+  border-radius: 999px;
 }
 
 .hero .btn--primary.btn--hero {
@@ -2844,13 +2864,12 @@ select {
 }
 
 .hero .btn--secondary.btn--hero {
-  background: var(--m-panel);
+  padding-inline: 4px;
+  background: none;
+  border: none;
   color: var(--m-paper);
-  border: 1px solid var(--m-edge);
-}
-
-.hero .btn--secondary.btn--hero:hover {
-  border-color: var(--m-edge-hi);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .hero__storebadge {
@@ -2883,20 +2902,72 @@ select {
   font-family: var(--font-display), system-ui, sans-serif;
 }
 
+.hero__sun {
+  position: absolute;
+  z-index: 0;
+  top: 40px;
+  inset-inline-end: -40px;
+  width: clamp(260px, 36vw, 470px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ea3658, var(--brand) 68%);
+  box-shadow: 0 0 120px 30px rgb(228 0 43 / 0.35);
+  color: #fff;
+  font-size: clamp(120px, 16vw, 210px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.hero__mountain {
+  position: absolute;
+  z-index: 1;
+  bottom: -20px;
+  left: 50%;
+  translate: -50% 0;
+  width: max(100%, 1200px);
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+}
+
+/* Grain : le fond doit avoir une matière, pas un aplat numérique. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+}
+
 .hero__note {
+  position: absolute;
+  z-index: 2;
+  bottom: 24px;
+  inset-inline-end: max(24px, calc((100% - 1100px) / 2 + 32px));
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: 18px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--m-dim);
+  justify-content: center;
+  gap: 6px 22px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.9);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fg);
 }
 
 .hero__note span::before {
   content: "✓ ";
   color: var(--m-mint);
 }
+
+.heroshot { display: block; max-width: 1100px; margin: 0 auto; padding: 56px 32px 24px; }
+.heroshot img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1.5px solid var(--grid-line); box-shadow: 0 24px 60px rgb(11 26 42 / 0.18); }
 
 /* ─── Hero board (console) — la grille est le produit ────────────────────── */
 .heroboard {
@@ -3308,21 +3379,10 @@ select {
   text-decoration: underline;
 }
 
-@media (max-width: 900px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
-
-}
-
 @media (max-width: 640px) {
   .marketingheader,
   .marketingfooter {
     padding: 16px;
-  }
-
-  .hero__title {
-    font-size: 34px;
   }
 
   .hero__ctas {
@@ -5180,9 +5240,6 @@ h1, h2, h3 { text-wrap: balance; }
 .hero__title, .features__title, .howitworks__title, .pricingpage__title, .ctaband h2 { font-weight: 900; }
 .ctaband { border: 2px solid var(--brand); }
 
-.hero__shot { display: block; }
-.hero__shot img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1.5px solid var(--grid-line); box-shadow: 0 24px 60px rgb(120 0 20 / 0.18); }
-.hero__title { font-size: clamp(36px, 5vw, 60px); }
 .boarddemo { max-width: 1100px; margin: 0 auto; padding: 24px 32px; display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 40px; align-items: center; }
 .boarddemo .features__title { text-align: start; margin-bottom: 12px; }
 .boarddemo p { color: var(--ink-2); font-size: 16px; line-height: 1.6; }
@@ -5191,7 +5248,6 @@ h1, h2, h3 { text-wrap: balance; }
 @media (max-width: 860px) {
   .boarddemo { grid-template-columns: minmax(0, 1fr); padding-inline: 20px; }
   .features__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero__shot img { max-width: 420px; margin-inline: auto; }
 }
 @media (max-width: 560px) { .features__grid { grid-template-columns: minmax(0, 1fr); } }
 
@@ -5231,3 +5287,18 @@ body { background: var(--sky) no-repeat, var(--bg); min-height: 100vh; }
 .addhabit { grid-template-columns: 34px 1fr 26px; }
 .addhabit .addhabit__name { order: -1; grid-column: 1 / -1; }
 .addhabit__extra { flex-wrap: wrap; }
+
+@media (max-width: 800px) {
+  .hero { min-height: 0; padding-bottom: 390px; }
+  .hero__text { padding: 24px 20px 0; }
+  .hero__sun { top: auto; bottom: 190px; inset-inline-end: -30px; width: 230px; font-size: 104px; }
+  .hero__mountain { left: -145px; translate: none; width: 1000px; bottom: 30px; }
+  .hero__note { inset-inline: 16px; bottom: 14px; border-radius: 16px; flex-direction: column; align-items: center; }
+  .heroshot { padding: 32px 16px 12px; }
+  .heroshot img { max-width: 420px; margin-inline: auto; }
+}
+
+/* Grand écran : en-tête aligné sur le contenu. */
+@media (min-width: 801px) {
+  .marketing .marketingheader { padding-inline: max(32px, calc((100% - 1100px) / 2 + 32px)); }
+}

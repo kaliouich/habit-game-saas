@@ -1,19 +1,19 @@
 /* ─── Design tokens ──────────────────────────────────────────────────────
-   Une seule identité sur tout le site, celle du planner : ciel rose, cartes
+   Une seule identité sur tout le site, celle du planner : ciel bleu glacier, cartes
    blanches, rouge pour l'action, encre noire pour le texte, Rubik partout. */
 :root {
   --brand: #e4002b;
-  --bg: #fff1ee;
-  --sky: linear-gradient(180deg, #ffb6ad 0, #ffd9d3 320px, #fff1ee 760px);
+  --bg: #eef5fa;
+  --sky: linear-gradient(180deg, #d6e8f3 0, #d6e8f3 320px, #eef5fa 760px);
   --cell: #fff;
   --panel: #fff;
-  --panel-fg: #0d0d0d;
-  --panel-muted: #5c555a;
-  --sunk: #f6f1f3;
-  --grid-line: #efcfd0;
-  --fg: #0d0d0d;
-  --ink-2: #3d373b;
-  --muted: #5c555a;
+  --panel-fg: #0b1a2a;
+  --panel-muted: #4a596b;
+  --sunk: #eef3f7;
+  --grid-line: #c3d8e6;
+  --fg: #0b1a2a;
+  --ink-2: #253446;
+  --muted: #4a596b;
   --check: #e4002b;
   --accent: #0d0d0d;
   --danger: #c4001f;
@@ -22,7 +22,7 @@
   --tone-success: #23752a;
   --radius-cell: 6px;
   --radius-panel: 16px;
-  --shadow: 0 6px 20px rgb(120 0 20 / 0.08);
+  --shadow: 0 6px 20px rgb(11 26 42 / 0.08);
   --font-display: var(--font-sans);
   --font-body: var(--font-sans);
   color-scheme: light;
@@ -2635,7 +2635,7 @@ select {
   --m-panel-2: var(--sunk);
   --m-sunk: var(--sunk);
   --m-edge: var(--grid-line);
-  --m-edge-hi: #a8989d;
+  --m-edge-hi: #8fa8bf;
   --m-paper: var(--fg);
   --m-paper-2: var(--ink-2);
   --m-dim: var(--muted);
@@ -2776,16 +2776,8 @@ select {
 
 /* ─── Hero « Glacier » : bleu pâle, montagne du planner, soleil rouge ────── */
 .marketing {
-  --bg: #eef5fa;
   --sky: linear-gradient(180deg, #d6e8f3 0, #d6e8f3 760px, #eef5fa 1300px);
-  --fg: #0b1a2a;
-  --ink-2: #253446;
-  --muted: #4a596b;
-  --grid-line: #c3d8e6;
-  --sunk: #eef3f7;
-  --shadow: 0 6px 20px rgb(11 26 42 / 0.08);
 }
-body:has(.marketing) { background: #eef5fa; }
 
 .marketing .marketingheader {
   max-width: none;

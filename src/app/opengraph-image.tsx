@@ -16,7 +16,7 @@ export default async function Image() {
           flexDirection: "column",
           justifyContent: "center",
           alignItems: "center",
-          background: "#fff1ee",
+          background: "#eef5fa",
           fontFamily: "sans-serif",
         }}
       >
@@ -36,8 +36,8 @@ export default async function Image() {
         >
           🎯 Rebuild your consistency
         </div>
-        <div style={{ display: "flex", fontSize: 96, fontWeight: 700, color: "#0d0d0d" }}>{APP_NAME}</div>
-        <div style={{ display: "flex", fontSize: 28, color: "#5c555a", marginTop: 20 }}>
+        <div style={{ display: "flex", fontSize: 96, fontWeight: 700, color: "#0b1a2a" }}>{APP_NAME}</div>
+        <div style={{ display: "flex", fontSize: 28, color: "#4a596b", marginTop: 20 }}>
           The habit tracker that feels like a premium spreadsheet
         </div>
       </div>

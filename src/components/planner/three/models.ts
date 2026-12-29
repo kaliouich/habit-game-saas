@@ -22,7 +22,7 @@ function pivot(scene: THREE.Scene) {
 }
 
 function lights(scene: THREE.Scene, sky = 0.9, sun = 1.6) {
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd89a9a, sky));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8fa8c0, sky));
   const key = new THREE.DirectionalLight(0xffffff, sun);
   key.position.set(4, 6, 5);
   scene.add(key);
@@ -84,10 +84,10 @@ function terrain() {
   const p = geometry.attributes.position;
   const n = geometry.attributes.normal;
   const colors = new Float32Array(p.count * 3);
-  const snow = new THREE.Color(0xffece8);
-  const shade = new THREE.Color(0xf2c4c0);
-  const rock = new THREE.Color(0x4a3236);
-  const dark = new THREE.Color(0x21141a);
+  const snow = new THREE.Color(0xf4f9fd);
+  const shade = new THREE.Color(0xc9dceb);
+  const rock = new THREE.Color(0x2a4260);
+  const dark = new THREE.Color(0x132a42);
   for (let i = 0; i < p.count; i += 3) {
     const x = p.getX(i);
     const y = p.getY(i);
@@ -160,7 +160,7 @@ function mountain(): Model {
   const { scene, camera } = base(34, [0, 5.5, 27], [0, 5.2, 0]);
   const path = trail();
   scene.add(terrain(), path.group);
-  scene.fog = new THREE.Fog(0xffc9c2, 25, 46);
+  scene.fog = new THREE.Fog(0xcfe2ef, 25, 46);
   lights(scene, 1.0, 2.2);
   let shift = 0;
   let home = { x: 0, y: 5.5 };

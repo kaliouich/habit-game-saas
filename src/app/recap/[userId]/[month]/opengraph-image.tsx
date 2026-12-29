@@ -25,7 +25,7 @@ export default async function Image({ params }: Props) {
   const fallback = () =>
     new ImageResponse(
       (
-        <div style={{ width: "100%", height: "100%", display: "flex", background: "#fff1ee" }} />
+        <div style={{ width: "100%", height: "100%", display: "flex", background: "#eef5fa" }} />
       ),
       { ...size },
     );
@@ -75,8 +75,8 @@ export default async function Image({ params }: Props) {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          background: "#fff1ee",
-          color: "#0d0d0d",
+          background: "#eef5fa",
+          color: "#0b1a2a",
           fontFamily: "sans-serif",
           padding: "56px 64px",
         }}
@@ -85,12 +85,12 @@ export default async function Image({ params }: Props) {
           <div style={{ display: "flex", fontSize: 30, fontWeight: 700, letterSpacing: 2 }}>
             {APP_NAME.toUpperCase()}
           </div>
-          <div style={{ display: "flex", fontSize: 24, color: "#5c555a" }}>{monthLabel(month)}</div>
+          <div style={{ display: "flex", fontSize: 24, color: "#4a596b" }}>{monthLabel(month)}</div>
         </div>
 
         <div style={{ display: "flex", alignItems: "baseline", gap: 20, marginTop: 40 }}>
           <div style={{ display: "flex", fontSize: 120, fontWeight: 700, color: "#e4002b" }}>{pct}%</div>
-          <div style={{ display: "flex", fontSize: 26, color: "#5c555a" }}>
+          <div style={{ display: "flex", fontSize: 26, color: "#4a596b" }}>
             {stats.completedTotal} / {stats.goalTotal} habit-days completed
           </div>
         </div>
@@ -103,10 +103,10 @@ export default async function Image({ params }: Props) {
                 <div style={{ display: "flex", width: 280, fontSize: 24, fontWeight: 600 }}>
                   {h.emoji ?? "✅"} {h.name}
                 </div>
-                <div style={{ display: "flex", flex: 1, height: 14, background: "#efcfd0", borderRadius: 7 }}>
+                <div style={{ display: "flex", flex: 1, height: 14, background: "#c3d8e6", borderRadius: 7 }}>
                   <div style={{ display: "flex", width: `${hpct}%`, height: "100%", background: "#e4002b", borderRadius: 7 }} />
                 </div>
-                <div style={{ display: "flex", width: 70, fontSize: 22, color: "#5c555a", justifyContent: "flex-end" }}>
+                <div style={{ display: "flex", width: 70, fontSize: 22, color: "#4a596b", justifyContent: "flex-end" }}>
                   {hpct}%
                 </div>
               </div>
@@ -114,7 +114,7 @@ export default async function Image({ params }: Props) {
           })}
         </div>
 
-        <div style={{ display: "flex", marginTop: "auto", fontSize: 20, color: "#5c555a" }}>
+        <div style={{ display: "flex", marginTop: "auto", fontSize: 20, color: "#4a596b" }}>
           {user.name ? `${user.name}'s` : "My"} month, tracked like a game — habitcade.com
         </div>
       </div>
